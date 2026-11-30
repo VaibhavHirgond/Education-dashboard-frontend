@@ -124,6 +124,32 @@
       </div>
     </div>
 
+    <div v-else-if="message.message_type === 'meeting' && meetingUnavailable()" class="meeting-card meeting-card-unavailable">
+      <span class="meeting-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </span>
+      <span class="meeting-copy">
+        <span class="meeting-top"><span class="meeting-title">Meeting unavailable</span></span>
+        <span class="meeting-sub">This meeting link is no longer available.</span>
+      </span>
+    </div>
+
+    <div v-else-if="message.message_type === 'meeting'" class="meeting-card">
+      <span v-bind:class="meetingIconClass()" class="meeting-icon" aria-hidden="true">
+        <svg v-if="meetingTypeLabel() === 'Audio meeting'" viewBox="0 0 24 24" width="16" height="16"><path d="M6.5 4.5l3 4-1.8 2.2c.9 1.9 2.7 3.7 4.6 4.6l2.2-1.8 4 3-1 3.2c-.3.9-1.2 1.4-2.1 1.2C9.7 20 4 14.3 3.3 7.6c-.2-.9.3-1.8 1.2-2.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <svg v-else viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="meeting-copy">
+        <span class="meeting-top">
+          <span class="meeting-title">{{ meetingTitle() }}</span>
+          <span v-bind:class="meetingStatusClass()" class="meeting-status">{{ meetingStatusLabel() }}</span>
+        </span>
+        <span class="meeting-sub">{{ meetingTypeLabel() }}<span v-if="meetingWhen()"> · {{ meetingWhen() }}</span></span>
+        <span v-if="meetingOrganiser()" class="meeting-organiser">by {{ meetingOrganiser() }}</span>
+      </span>
+      <button type="button" class="meeting-open-btn" v-on:click="openMeeting">{{ meetingButtonLabel() }}</button>
+    </div>
+
     <div v-else class="rich-text">
       <template v-for="(part, index) in linkParts(message.message_text)" v-bind:key="index">
         <a v-if="part.kind === 'link'" v-bind:href="part.href" target="_blank" rel="noopener noreferrer">{{ part.value }}</a>
@@ -238,6 +264,90 @@ export default {
     },
     toggleVotes() {
       this.votesOpen = !this.votesOpen
+    },
+    meetingInfo() {
+      return this.message.meeting || {}
+    },
+    meetingTitle() {
+      return String(this.meetingInfo().title || '') || 'Meeting'
+    },
+    meetingUnavailable() {
+      var meeting = this.message.meeting
+      if (!meeting) {
+        return true
+      }
+      var status = String(meeting.status || '').toLowerCase()
+      return status === 'unavailable' || !meeting.join_url
+    },
+    meetingStatus() {
+      return String(this.meetingInfo().status || '') || 'Scheduled'
+    },
+    meetingStatusLabel() {
+      var meeting = this.meetingInfo()
+      var status = this.meetingStatus()
+      if (status === 'Ended' && meeting.duration_label) {
+        return 'Ended · ' + meeting.duration_label
+      }
+      if (status === 'Cancelled') {
+        return 'Cancelled'
+      }
+      return status || 'Scheduled'
+    },
+    meetingStatusClass() {
+      var value = this.meetingStatus().toLowerCase()
+      if (value === 'live' || value === 'ended' || value === 'cancelled') {
+        return 'meeting-status meeting-status-' + value
+      }
+      return 'meeting-status meeting-status-scheduled'
+    },
+    meetingTypeLabel() {
+      var value = String(this.meetingInfo().meeting_type || '').toLowerCase()
+      if (value === 'audio') {
+        return 'Audio meeting'
+      }
+      return 'Video meeting'
+    },
+    meetingIconClass() {
+      if (this.meetingTypeLabel() === 'Audio meeting') {
+        return 'meeting-icon meeting-icon-audio'
+      }
+      return 'meeting-icon meeting-icon-video'
+    },
+    meetingOrganiser() {
+      var meeting = this.meetingInfo()
+      return String(meeting.organiser_name || meeting.organiser || '')
+    },
+    meetingWhen() {
+      var meeting = this.meetingInfo()
+      var value = String(meeting.scheduled_start || meeting.started_at || '')
+      if (!value) {
+        return ''
+      }
+      var date = new Date(value.replace(' ', 'T'))
+      if (isNaN(date.getTime())) {
+        return value
+      }
+      var zone = ''
+      if (window.Intl && Intl.DateTimeFormat) {
+        zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+      }
+      return date.toLocaleString() + (zone ? ' (' + zone + ')' : '')
+    },
+    meetingButtonLabel() {
+      var meeting = this.meetingInfo()
+      var status = this.meetingStatus().toLowerCase()
+      if (status === 'ended' || status === 'cancelled') {
+        return 'View'
+      }
+      if (status === 'live' && meeting.join_url) {
+        return 'Join'
+      }
+      return meeting.join_url ? 'Open' : 'View'
+    },
+    openMeeting() {
+      if (this.message.meeting && this.message.meeting.join_url) {
+        this.$emit('open-meeting', this.message.meeting)
+      }
     },
     viewImage() {
       if (this.message.attachment) {
@@ -446,6 +556,124 @@ export default {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.16);
 }
+.meeting-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 220px;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid #ece7f7;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #fdfbff 100%);
+  box-shadow: 0 3px 10px rgba(69, 61, 137, 0.07);
+  color: #1f2937;
+}
+.meeting-card-unavailable {
+  min-width: 0;
+  padding: 7px 9px;
+  border-color: #f0d9e8;
+  background: linear-gradient(180deg, #fffafc 0%, #fff5fb 100%);
+}
+.msg-bubble-own .meeting-card {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.meeting-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #f1ecff;
+  color: #6b5bd6;
+}
+.meeting-icon-audio {
+  background: #e5f7f6;
+  color: #0e8f8d;
+}
+.msg-bubble-own .meeting-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.meeting-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.meeting-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.meeting-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: break-word;
+}
+.meeting-status {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f1ecff;
+  color: #6b5bd6;
+  font-size: 9px;
+  font-weight: 800;
+}
+.meeting-status-live {
+  background: #e5f7f6;
+  color: #0e8f8d;
+}
+.meeting-status-ended {
+  background: #f1f4f9;
+  color: #64748b;
+}
+.meeting-status-cancelled {
+  background: #fff1f0;
+  color: #b42318;
+}
+.msg-bubble-own .meeting-status {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.meeting-sub,
+.meeting-organiser {
+  font-size: 10px;
+  opacity: 0.85;
+}
+.meeting-open-btn {
+  flex: 0 0 auto;
+  min-height: 30px;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  border: 1px solid #d8cef4;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #453d89;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.msg-bubble-own .meeting-open-btn {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.meeting-open-btn:focus-visible {
+  outline: 2px solid #7c6ee6;
+  outline-offset: 2px;
+}
 .poll-card {
   width: 100%;
   min-width: 220px;
@@ -652,6 +880,13 @@ export default {
   cursor: pointer;
 }
 @media (max-width: 360px) {
+  .meeting-card {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .meeting-open-btn {
+    margin-left: 43px;
+  }
   .poll-card {
     min-width: 0;
   }

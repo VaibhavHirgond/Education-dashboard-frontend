@@ -91,8 +91,14 @@
                 v-bind:search-open="chatSearchOpen"
                 v-bind:search-text="chatSearchText"
                 v-bind:search-count="chatSearchMatches.length"
-                v-bind:search-index="chatSearchIndex"
-                v-on:back="backToList"
+                  v-bind:search-index="chatSearchIndex"
+                  v-bind:can-start-meeting="canStartMeeting"
+                  v-bind:can-join-meeting="canJoinMeeting"
+                  v-bind:can-open-meetings="canOpenMeetings"
+                  v-on:start-video="startMeeting('Video')"
+                  v-on:start-audio="startMeeting('Audio')"
+                  v-on:open-meetings="openMeetings"
+                  v-on:back="backToList"
                 v-on:toggle-search="toggleChatSearch"
                 v-on:toggle-more="moreOpen = !moreOpen"
                 v-on:open-info="openInfo"
@@ -111,6 +117,7 @@
               <div class="messages-list" ref="messagesListRef" v-on:scroll="onMessagesScroll">
                 <div v-if="messages.length > 0 && !floatingDateHidden" class="floating-date-chip">{{ currentDayLabel() }}</div>
                 <div v-if="loadingMessages" class="state-text">Loading messages...</div>
+                <div v-if="refreshNotice" class="refresh-notice">Couldn't refresh. Retrying…</div>
                 <div v-if="!loadingMessages && messages.length === 0" class="empty-state">
                   <svg class="empty-chat-art" viewBox="0 0 160 120" aria-hidden="true">
                     <rect x="12" y="18" width="104" height="66" rx="18" fill="#F3EFFB" stroke="#DCD3F5" stroke-width="2"/>
@@ -136,7 +143,9 @@
                   <div v-if="showDaySeparator(idx)" class="day-separator">
                     <span class="day-separator-text">{{ dayLabel(m.sent_at) }}</span>
                   </div>
+                  <div v-if="m.message_type === 'system'" class="system-message-chip">{{ m.message_text }}</div>
                   <div
+                    v-else
                     class="msg-row"
                     v-bind:data-message-name="m.name"
                     v-bind:data-sent-at="m.sent_at"
@@ -156,10 +165,11 @@
                       <MessageRich
                         v-bind:message="m"
                         v-bind:time="timeLabel(m.sent_at)"
-                        v-on:view-image="openImageViewer"
-                        v-on:vote="votePoll"
-                        v-on:close-poll="closePoll"
-                      />
+                         v-on:view-image="openImageViewer"
+                         v-on:vote="votePoll"
+                         v-on:close-poll="closePoll"
+                         v-on:open-meeting="openMeetingFromMessage"
+                       />
                       <div class="msg-time-row">
                         <span class="msg-time"><span v-if="m.is_own && !m.sendStatus" class="msg-tick">✓</span> {{ timeLabel(m.sent_at) }}</span>
                         <span v-if="m.sendStatus === 'sending'" class="msg-send-state msg-send-state-sending" aria-label="Sending" title="Sending">
@@ -359,7 +369,17 @@
                   v-bind:send-mode="activeSendMode"
                   v-bind:can-manage-send-rules="canManageSendRules"
                   v-bind:send-rules-open="sendRulesOpen"
-                  v-bind:files="sharedFiles"
+                  v-bind:can-manage-admins="canManageGroupAdmins"
+                  v-bind:editable-admins="activeGroup.is_custom || activeGroup.group_type === 'Custom'"
+                   v-bind:group-admins-open="groupAdminsOpen"
+                   v-bind:meetings="meetings"
+                   v-bind:meeting-policy="meetingPolicy"
+                   v-bind:can-start-meeting="canStartMeeting"
+                   v-bind:can-schedule-meeting="canScheduleMeeting"
+                   v-bind:can-change-meeting-policy="canChangeMeetingPolicy"
+                   v-bind:meetings-open="meetingsOpen"
+                   v-bind:meeting-busy="meetingBusy"
+                   v-bind:files="sharedFiles"
                   v-bind:links="sharedLinks"
                   v-bind:files-count="sharedFilesCount"
                   v-bind:links-count="sharedLinksCount"
@@ -372,7 +392,19 @@
                   v-on:exit-group="openExitGroupConfirm"
                   v-on:delete-group="openDeleteGroupConfirm"
                   v-on:view-all="loadSharedItems"
-                  v-on:open-send-rules="openSendRules"
+                   v-on:open-group-admins="openGroupAdmins"
+                   v-on:close-group-admins="dismissGroupAdmins"
+                   v-on:group-admins-toast="handleGroupAdminsToast"
+                   v-on:group-admins-changed="handleGroupAdminsChanged"
+                   v-on:open-meetings="openMeetings"
+                   v-on:close-meetings="dismissMeetings"
+                   v-on:meeting-start="startMeeting"
+                   v-on:meeting-schedule="openMeetingDialog"
+                   v-on:meeting-join="joinMeeting"
+                   v-on:meeting-end="endMeeting"
+                   v-on:meeting-cancel="cancelMeeting"
+                   v-on:meeting-policy="changeMeetingPolicy"
+                   v-on:open-send-rules="openSendRules"
                   v-on:close-send-rules="dismissSendRules"
                   v-on:send-rules-toast="handleSendRulesToast"
                   v-on:send-rules-changed="handleSendRulesChanged"
@@ -437,8 +469,16 @@
                 v-model="selectedMembers"
               />
               <span class="member-name">{{ m.display_name || memberKey(m) }}</span>
+              <span v-if="m.is_group_admin" class="member-admin-badge">Group admin</span>
               <span v-if="m.read_only" class="member-readonly-tag">Read only</span>
               <span class="member-role">{{ roleLabelText(m.role_label) }}</span>
+              <button
+                v-if="canManageGroupAdminMember(m)"
+                type="button"
+                class="member-admin-btn"
+                v-bind:disabled="groupAdminBusy"
+                v-on:click="toggleGroupAdmin(m)"
+              >{{ m.is_group_admin ? 'Dismiss admin' : 'Make admin' }}</button>
               <button
                 v-if="canRestrictMember(m)"
                 type="button"
@@ -512,6 +552,15 @@
       v-on:cancel="closeNewGroup"
       v-on:create="createGroup"
     />
+    <MeetingScheduleDialog
+      v-if="meetingDialogOpen"
+      v-bind:group="activeGroup ? activeGroup.name : ''"
+      v-bind:group-name="groupDisplayName(activeGroup)"
+      v-bind:busy="meetingBusy"
+      v-bind:error="meetingDialogError"
+      v-on:cancel="closeMeetingDialog"
+      v-on:submit="scheduleMeeting"
+    />
     <MessageImageViewer v-if="viewerUrl" v-bind:url="viewerUrl" v-bind:name="viewerName" v-on:close="closeImageViewer" />
     <MessageCameraCapture
       v-if="cameraOpen"
@@ -548,6 +597,7 @@ import MessageImageViewer from '@/components/messages/MessageImageViewer.vue'
 import MessageConfirmDialog from '@/components/messages/MessageConfirmDialog.vue'
 import MessageMemberPicker from '@/components/messages/MessageMemberPicker.vue'
 import MessageNewGroupDialog from '@/components/messages/MessageNewGroupDialog.vue'
+import MeetingScheduleDialog from '@/components/messages/MeetingScheduleDialog.vue'
 import { apiGet, apiPost, apiUpload, extractMessage } from '@/lib/api'
 import { io } from 'socket.io-client'
 import { installMessageSoundUnlock, isMessageSoundMuted, playMessageSound, setMessageSoundMuted } from '@/lib/message_sound'
@@ -570,13 +620,16 @@ export default {
     MessageImageViewer,
     MessageConfirmDialog,
     MessageMemberPicker,
-    MessageNewGroupDialog
+    MessageNewGroupDialog,
+    MeetingScheduleDialog
   },
   data() {
     return {
       isEmbedded: false,
       loadingGroups: true,
       loadingMessages: false,
+      refreshNotice: false,
+      refreshRetryTimer: null,
       sending: false,
       bulkBusy: false,
       emojiOpen: false,
@@ -654,6 +707,19 @@ export default {
       infoHistoryPushed: false,
       sendRulesOpen: false,
       sendRulesHistoryPushed: false,
+      groupAdminsOpen: false,
+      groupAdminsHistoryPushed: false,
+      groupAdminBusy: false,
+      meetings: [],
+      meetingRefreshTimer: null,
+      meetingOriginId: String(Date.now()) + '-' + String(Math.random()).replace('.', ''),
+      meetingPolicy: 'group_admins',
+      meetingDialogOpen: false,
+      meetingDialogError: '',
+      meetingsOpen: false,
+      meetingsHistoryPushed: false,
+      meetingsOpenedFromChat: false,
+      meetingBusy: false,
       sharedFiles: [],
       sharedLinks: [],
       sharedFilesCount: 0,
@@ -662,6 +728,7 @@ export default {
       selectedRemoved: [],
       removedMembers: [],
       pollTimer: null,
+      visibilityHandler: null,
       realtimeHandlerBound: false,
       realtimeTarget: null,
       messageHandler: null,
@@ -673,6 +740,7 @@ export default {
       groupDeletedHandler: null,
       groupListChangedHandler: null,
       sendRuleHandler: null,
+      meetingHandler: null,
       socket: null,
       toastText: '',
       toastTone: '',
@@ -746,6 +814,24 @@ export default {
     },
     canManageSendRules() {
       return Boolean(this.activeGroup && this.activeGroup.can_manage_send_rules)
+    },
+    canManageGroupAdmins() {
+      return Boolean(this.activeGroup && this.activeGroup.can_manage_admins)
+    },
+    canStartMeeting() {
+      return Boolean(this.activeGroup && this.activeGroup.can_start_meeting)
+    },
+    canScheduleMeeting() {
+      return Boolean(this.activeGroup && this.activeGroup.can_schedule_meeting)
+    },
+    canJoinMeeting() {
+      return Boolean(this.activeGroup && this.activeGroup.can_join_meeting)
+    },
+    canChangeMeetingPolicy() {
+      return Boolean(this.activeGroup && this.activeGroup.can_change_meeting_policy)
+    },
+    canOpenMeetings() {
+      return Boolean(this.canStartMeeting || this.canScheduleMeeting || this.canJoinMeeting || this.canChangeMeetingPolicy)
     },
     currentUserRoleLabel() {
       if (!this.activeGroup) {
@@ -971,9 +1057,14 @@ export default {
       window.visualViewport.addEventListener('scroll', this.keyboardHandler)
       this.updateKeyboardInset()
     }
+    this.visibilityHandler = function() {
+      self.onMessagesVisibilityChange()
+    }
+    document.addEventListener('visibilitychange', this.visibilityHandler)
     this.loadGroups()
     this.bindRealtime()
     this.startPolling()
+    this.startMeetingRefresh()
   },
   beforeUnmount() {
     if (this.popHandler) {
@@ -987,6 +1078,10 @@ export default {
       window.visualViewport.removeEventListener('resize', this.keyboardHandler)
       window.visualViewport.removeEventListener('scroll', this.keyboardHandler)
     }
+    if (this.visibilityHandler) {
+      document.removeEventListener('visibilitychange', this.visibilityHandler)
+      this.visibilityHandler = null
+    }
     if (this.longPressTimer) {
       clearTimeout(this.longPressTimer)
       this.longPressTimer = null
@@ -995,12 +1090,17 @@ export default {
     this.closeCamera()
     this.clearAllTyping()
     this.stopPolling()
+    this.stopMeetingRefresh()
     this.unbindRealtime()
     this.clearToastTimer()
     this.clearArchiveToastTimer()
   },
   methods: {
     closeTopMenu() {
+      if (this.meetingDialogOpen) {
+        this.closeMeetingDialog()
+        return true
+      }
       if (this.confirmState.open) {
         this.closeConfirm()
         return true
@@ -1038,6 +1138,14 @@ export default {
       }
       if (this.viewerUrl) {
         this.closeImageViewer()
+        return
+      }
+      if (this.meetingsOpen) {
+        this.dismissMeetings()
+        return
+      }
+      if (this.groupAdminsOpen) {
+        this.dismissGroupAdmins()
         return
       }
       if (this.sendRulesOpen) {
@@ -1843,6 +1951,22 @@ export default {
         return self.groups
       })
     },
+    refreshMeetingPreviews() {
+      var self = this
+      var activeName = this.activeGroup ? this.activeGroup.name : ''
+      return this.fetchGroups().then(function() {
+        if (!activeName) {
+          return null
+        }
+        var found = self.findGroup(activeName)
+        if (found) {
+          self.activeGroup = found
+        }
+        return found
+      }).catch(function() {
+        return null
+      })
+    },
     loadGroups() {
       var self = this
       this.loadingGroups = true
@@ -1862,6 +1986,8 @@ export default {
         }
         self.setActiveGroup(chosen, true)
         return self.loadMessages().then(function() {
+          return self.loadMeetings()
+        }).then(function() {
           return self.markRead()
         })
       }).catch(function(e) {
@@ -1917,6 +2043,16 @@ export default {
       this.infoHistoryPushed = false
       this.sendRulesOpen = false
       this.sendRulesHistoryPushed = false
+      this.groupAdminsOpen = false
+      this.groupAdminsHistoryPushed = false
+      this.meetingsOpen = false
+      this.meetingsHistoryPushed = false
+      this.meetingsOpenedFromChat = false
+      this.meetingDialogOpen = false
+      this.meetingDialogError = ''
+      this.meetingBusy = false
+      this.meetings = []
+      this.meetingPolicy = 'group_admins'
       this.overlayHistoryPushed = false
       this.closeMenus()
       this.closeChatSearch()
@@ -1932,6 +2068,7 @@ export default {
       this.selectedRemoved = []
       this.removedMembers = []
       this.loadingMessages = Boolean(!this.messagesByGroup[group.name])
+      this.clearRefreshNotice()
       this.showJumpLatest = false
       this.unseenBelowCount = 0
       var self = this
@@ -1956,6 +2093,7 @@ export default {
         this.syncGroupQuery(group.name)
       }
       this.loadMessages(group.name)
+      this.loadMeetings(group.name)
       this.markRead()
     },
     closeChat() {
@@ -1970,6 +2108,16 @@ export default {
       this.infoHistoryPushed = false
       this.sendRulesOpen = false
       this.sendRulesHistoryPushed = false
+      this.groupAdminsOpen = false
+      this.groupAdminsHistoryPushed = false
+      this.meetingsOpen = false
+      this.meetingsHistoryPushed = false
+      this.meetingsOpenedFromChat = false
+      this.meetingDialogOpen = false
+      this.meetingDialogError = ''
+      this.meetingBusy = false
+      this.meetings = []
+      this.meetingPolicy = 'group_admins'
       this.closeMenus()
       this.closeChatSearch()
       this.cameraOpen = false
@@ -1996,6 +2144,14 @@ export default {
       }
       if (this.viewerUrl) {
         this.closeImageViewer()
+        return
+      }
+      if (this.meetingsOpen) {
+        this.dismissMeetings()
+        return
+      }
+      if (this.groupAdminsOpen) {
+        this.dismissGroupAdmins()
         return
       }
       if (this.sendRulesOpen) {
@@ -2236,8 +2392,16 @@ export default {
       this.updateScrollState()
     },
     onBrowserBack() {
+      if (this.meetingsOpen) {
+        this.dismissMeetings(true)
+        return
+      }
+      if (this.groupAdminsOpen) {
+        this.dismissGroupAdmins()
+        return
+      }
       if (this.sendRulesOpen) {
-        this.closeSendRules(true)
+        this.dismissSendRules()
         return
       }
       if (this.infoOpen) {
@@ -2356,6 +2520,26 @@ export default {
       this.$router.replace({ query: query }).catch(function(e) {
       })
     },
+    clearRefreshNotice() {
+      if (this.refreshRetryTimer) {
+        clearTimeout(this.refreshRetryTimer)
+        this.refreshRetryTimer = null
+      }
+      this.refreshNotice = false
+    },
+    showRefreshNotice(group) {
+      var self = this
+      if (this.activeGroup && this.activeGroup.name === group) {
+        this.refreshNotice = true
+      }
+      if (this.refreshRetryTimer) {
+        clearTimeout(this.refreshRetryTimer)
+      }
+      this.refreshRetryTimer = setTimeout(function() {
+        self.refreshRetryTimer = null
+        self.loadMessages(group)
+      }, 2000)
+    },
     loadMessages(groupName) {
       var name = groupName || (this.activeGroup && this.activeGroup.name)
       if (!name) {
@@ -2377,6 +2561,7 @@ export default {
           var last = rows[rows.length - 1]
           self.lastPreviewByGroup[name] = String(last.message_text || '')
         }
+        self.clearRefreshNotice()
         self.messagesByGroup[name] = self.mergePendingMessages(name, rows)
         if (self.activeGroup && self.activeGroup.name === name) {
           self.$nextTick(function() {
@@ -2388,9 +2573,7 @@ export default {
         if (self.messageLoadSeq[name] !== seq) {
           return
         }
-        if (!self.messagesByGroup[name]) {
-          self.messagesByGroup[name] = []
-        }
+        self.showRefreshNotice(name)
         if (self.activeGroup && self.activeGroup.name === name) {
           self.$nextTick(function() {
             self.restoreGroupScroll(name)
@@ -3212,6 +3395,7 @@ export default {
         this.infoHistoryPushed = true
       }
       this.loadSharedItems('all')
+      this.loadMeetings()
     },
     dismissInfo() {
       this.infoOpen = false
@@ -3230,6 +3414,515 @@ export default {
           window.history.back()
         }
       }
+    },
+    openGroupAdmins() {
+      if (!this.activeGroup) {
+        return
+      }
+      this.groupAdminsOpen = true
+      if (this.isMobileLayout() && !this.groupAdminsHistoryPushed && window.history && window.history.pushState) {
+        window.history.pushState({ backend_messages_group_admins: true }, '')
+        this.groupAdminsHistoryPushed = true
+      }
+    },
+    dismissGroupAdmins(skipHistory) {
+      this.groupAdminsOpen = false
+      if (this.groupAdminsHistoryPushed) {
+        this.groupAdminsHistoryPushed = false
+        if (!skipHistory && window.history && window.history.back) {
+          window.history.back()
+        }
+      }
+    },
+    closeGroupAdmins(skipHistory) {
+      this.dismissGroupAdmins(skipHistory)
+    },
+    handleGroupAdminsToast(payload) {
+      if (!payload) {
+        return
+      }
+      this.showToast(String(payload.text || ''), null, payload.error ? 'error' : '')
+    },
+    handleGroupAdminsChanged() {
+      this.handleSendRulesChanged()
+    },
+    openMeetings() {
+      if (!this.activeGroup || !this.canOpenMeetings) {
+        return
+      }
+      this.meetingsOpenedFromChat = !this.infoOpen
+      if (!this.infoOpen) {
+        this.infoOpen = true
+      }
+      this.meetingsOpen = true
+      if (this.isMobileLayout() && !this.meetingsHistoryPushed && window.history && window.history.pushState) {
+        window.history.pushState({ backend_messages_meetings: true }, '')
+        this.meetingsHistoryPushed = true
+      }
+      this.loadMeetings()
+    },
+    dismissMeetings(skipHistory) {
+      var openedFromChat = this.meetingsOpenedFromChat
+      this.meetingsOpen = false
+      this.meetingsOpenedFromChat = false
+      if (this.meetingsHistoryPushed) {
+        this.meetingsHistoryPushed = false
+        if (!skipHistory && window.history && window.history.back) {
+          window.history.back()
+        }
+      }
+      if (openedFromChat && !this.infoHistoryPushed) {
+        this.infoOpen = false
+      }
+    },
+    closeMeetings(skipHistory) {
+      this.dismissMeetings(skipHistory)
+    },
+    openMeetingDialog() {
+      if (!this.activeGroup || !this.canScheduleMeeting || this.meetingBusy) {
+        return
+      }
+      this.meetingDialogError = ''
+      this.meetingDialogOpen = true
+    },
+    closeMeetingDialog() {
+      if (this.meetingBusy) {
+        return
+      }
+      this.meetingDialogOpen = false
+      this.meetingDialogError = ''
+    },
+    meetingIdentifier(meeting) {
+      if (!meeting) {
+        return ''
+      }
+      if (typeof meeting === 'string') {
+        return meeting
+      }
+      return String(meeting.name || '')
+    },
+    meetingErrorText(error, fallback) {
+      var message = extractMessage(error && error.body ? error.body : error)
+      return String(message || (error && error.message) || fallback || 'Unable to update meeting.')
+    },
+    setMeetingPolicy(policy) {
+      var value = String(policy || '').toLowerCase()
+      if (value !== 'group_admins' && value !== 'all_members') {
+        value = 'group_admins'
+      }
+      this.meetingPolicy = value
+      if (!this.activeGroup) {
+        return value
+      }
+      this.activeGroup.meeting_policy = value
+      var index = 0
+      while (index < this.groups.length) {
+        if (this.groups[index].name === this.activeGroup.name) {
+          this.groups[index].meeting_policy = value
+        }
+        index = index + 1
+      }
+      return value
+    },
+    applyMeetingPolicy(data) {
+      var value = ''
+      if (data && data.policy !== undefined && data.policy !== null) {
+        value = data.policy
+      } else if (data && data.meeting_policy !== undefined && data.meeting_policy !== null) {
+        value = data.meeting_policy
+      } else if (this.activeGroup && this.activeGroup.meeting_policy) {
+        value = this.activeGroup.meeting_policy
+      } else if (this.meetingPolicy) {
+        value = this.meetingPolicy
+      }
+      return this.setMeetingPolicy(value)
+    },
+    loadMeetings(groupName) {
+      var name = String(groupName || (this.activeGroup ? this.activeGroup.name : '') || '')
+      if (!name) {
+        return Promise.resolve(null)
+      }
+      var self = this
+      return apiPost('/api/method/backend_custom_app.api.messages.list_meetings', {
+        group: name
+      }).then(function(data) {
+        if (!self.activeGroup || self.activeGroup.name !== name) {
+          return null
+        }
+        var list = Array.isArray(data && data.meetings) ? data.meetings : []
+        self.mergeMeetings(list)
+        self.applyMeetingPolicy(data)
+        self.applyMeetingListToMessages(list)
+        return self.meetings
+      }).catch(function() {
+        return null
+      })
+    },
+    mergeMeetings(list) {
+      var rows = Array.isArray(list) ? list : []
+      var byName = {}
+      var i = 0
+      while (i < this.meetings.length) {
+        if (this.meetings[i] && this.meetings[i].name) {
+          byName[this.meetings[i].name] = this.meetings[i]
+        }
+        i = i + 1
+      }
+      i = 0
+      while (i < rows.length) {
+        var row = rows[i]
+        if (!row || !row.name) {
+          i = i + 1
+          continue
+        }
+        var existing = byName[row.name]
+        if (existing) {
+          var keys = Object.keys(row)
+          var keyIndex = 0
+          while (keyIndex < keys.length) {
+            existing[keys[keyIndex]] = row[keys[keyIndex]]
+            keyIndex = keyIndex + 1
+          }
+        } else {
+          this.meetings.push(row)
+          byName[row.name] = row
+        }
+        i = i + 1
+      }
+      return this.meetings
+    },
+    afterMeetingAction(data, successText) {
+      if (successText) {
+        this.showToast(successText, null, '')
+      }
+      this.applyMeetingUpdate(data)
+      if (data && data.group) {
+        this.refreshMeetingPreviews()
+      }
+      if (data && data.join_url) {
+        this.openMeetingUrl(data.join_url)
+      }
+      return data
+    },
+    meetingPatch(data) {
+      var patch = {}
+      var keys = [
+        'status',
+        'status_note',
+        'started_at',
+        'ended_at',
+        'ended_by',
+        'ended_by_name',
+        'cancelled_by',
+        'cancelled_by_name',
+        'duration_minutes',
+        'duration_label',
+        'can_join',
+        'can_end',
+        'can_cancel',
+        'organiser_name',
+        'title'
+      ]
+      var i = 0
+      while (i < keys.length) {
+        if (data && data[keys[i]] !== undefined) {
+          patch[keys[i]] = data[keys[i]]
+        }
+        i = i + 1
+      }
+      return patch
+    },
+    applyMeetingToMessageCards(name, patch) {
+      var groups = Object.keys(this.messagesByGroup)
+      var groupIndex = 0
+      while (groupIndex < groups.length) {
+        var rows = this.messagesByGroup[groups[groupIndex]] || []
+        var rowIndex = 0
+        while (rowIndex < rows.length) {
+          var row = rows[rowIndex]
+          if (row && row.message_type === 'meeting' && row.meeting && row.meeting.name === name) {
+            var keys = Object.keys(patch)
+            var keyIndex = 0
+            while (keyIndex < keys.length) {
+              row.meeting[keys[keyIndex]] = patch[keys[keyIndex]]
+              keyIndex = keyIndex + 1
+            }
+          }
+          rowIndex = rowIndex + 1
+        }
+        groupIndex = groupIndex + 1
+      }
+    },
+    applyMeetingListToMessages(list) {
+      var rows = Array.isArray(list) ? list : []
+      var i = 0
+      while (i < rows.length) {
+        if (rows[i] && rows[i].name) {
+          this.applyMeetingToMessageCards(rows[i].name, this.meetingPatch(rows[i]))
+        }
+        i = i + 1
+      }
+    },
+    applyMeetingUpdate(data) {
+      if (!data || typeof data !== 'object') {
+        return false
+      }
+      var name = String(data.name || data.meeting || '')
+      if (!name) {
+        return false
+      }
+      var patch = this.meetingPatch(data)
+      var keys = Object.keys(patch)
+      var found = false
+      var i = 0
+      while (i < this.meetings.length) {
+        if (this.meetings[i] && this.meetings[i].name === name) {
+          var keyIndex = 0
+          while (keyIndex < keys.length) {
+            this.meetings[i][keys[keyIndex]] = patch[keys[keyIndex]]
+            keyIndex = keyIndex + 1
+          }
+          found = true
+        }
+        i = i + 1
+      }
+      if (!found && this.activeGroup && data.group === this.activeGroup.name) {
+        this.meetings.unshift(data)
+      }
+      this.applyMeetingToMessageCards(name, patch)
+      return found
+    },
+    onMessagesVisibilityChange() {
+      if (document.visibilityState !== 'visible') {
+        return
+      }
+      this.refreshGroups()
+      if (this.activeGroup) {
+        this.loadMeetings(this.activeGroup.name)
+      }
+    },
+    startMeeting(meetingType) {
+      var type = String(meetingType || 'Video')
+      if (type !== 'Audio') {
+        type = 'Video'
+      }
+      if (!this.activeGroup || !this.canStartMeeting || this.meetingBusy) {
+        return
+      }
+      var self = this
+      var groupName = this.activeGroup.name
+      var title = this.groupDisplayName(this.activeGroup) + ' ' + type + ' meeting'
+      if (title.length > 100) {
+        title = title.substring(0, 100)
+      }
+      this.meetingBusy = true
+      apiPost('/api/method/backend_custom_app.api.messages.start_meeting', {
+        group: groupName,
+        title: title,
+        meeting_type: type,
+        provider: 'Jitsi',
+        origin: self.meetingOriginId
+      }).then(function(data) {
+        self.meetingBusy = false
+        self.afterMeetingAction(data, type + ' meeting started.')
+      }).catch(function(e) {
+        self.meetingBusy = false
+        self.showToast(self.meetingErrorText(e, 'Unable to start meeting.'), null, 'error')
+      })
+    },
+    scheduleMeeting(payload) {
+      if (!this.activeGroup || !this.canScheduleMeeting || this.meetingBusy || !payload) {
+        return
+      }
+      var self = this
+      var keys = Object.keys(payload)
+      var body = {}
+      var index = 0
+      while (index < keys.length) {
+        body[keys[index]] = payload[keys[index]]
+        index = index + 1
+      }
+      body.group = this.activeGroup.name
+      body.origin = this.meetingOriginId
+      this.meetingBusy = true
+      this.meetingDialogError = ''
+      apiPost('/api/method/backend_custom_app.api.messages.schedule_meeting', body).then(function(data) {
+        self.meetingBusy = false
+        self.meetingDialogOpen = false
+        self.meetingDialogError = ''
+        self.afterMeetingAction(data, 'Meeting scheduled.')
+      }).catch(function(e) {
+        var message = self.meetingErrorText(e, 'Unable to schedule meeting.')
+        self.meetingBusy = false
+        self.meetingDialogError = message
+        self.showToast(message, null, 'error')
+      })
+    },
+    changeMeetingPolicy(policy) {
+      var value = String(policy || '').toLowerCase()
+      if (!this.activeGroup || !this.canChangeMeetingPolicy || this.meetingBusy) {
+        return
+      }
+      if (value !== 'group_admins' && value !== 'all_members') {
+        return
+      }
+      var self = this
+      this.meetingBusy = true
+      apiPost('/api/method/backend_custom_app.api.messages.set_group_meeting_policy', {
+        group: this.activeGroup.name,
+        policy: value,
+        origin: this.meetingOriginId
+      }).then(function() {
+        self.meetingBusy = false
+        self.setMeetingPolicy(value)
+        self.showToast('Meeting policy updated.', null, '')
+        self.refreshGroups()
+        self.loadMeetings()
+      }).catch(function(e) {
+        self.meetingBusy = false
+        self.showToast(self.meetingErrorText(e, 'Unable to update meeting policy.'), null, 'error')
+      })
+    },
+    openMeetingUrl(url) {
+      var value = String(url || '')
+      if (!value) {
+        return false
+      }
+      if (window.open) {
+        var opened = window.open(value, '_blank')
+        if (opened) {
+          return true
+        }
+      }
+      window.location.href = value
+      return true
+    },
+    openMeetingFromMessage(meeting) {
+      this.joinMeeting(meeting)
+    },
+    joinMeeting(meeting) {
+      var direct = meeting && typeof meeting === 'object' ? String(meeting.join_url || '') : ''
+      if (direct) {
+        this.openMeetingUrl(direct)
+        return
+      }
+      var name = this.meetingIdentifier(meeting)
+      if (!name) {
+        this.showToast('This meeting is not available.', null, 'error')
+        return
+      }
+      var self = this
+      this.meetingBusy = true
+      apiPost('/api/method/backend_custom_app.api.messages.get_meeting_join_info', {
+        meeting: name
+      }).then(function(data) {
+        self.meetingBusy = false
+        var url = String((data && data.join_url) || (meeting && meeting.join_url) || '')
+        if (url) {
+          self.openMeetingUrl(url)
+          return
+        }
+        self.showToast('Join link is not available yet.', null, 'error')
+      }).catch(function(e) {
+        self.meetingBusy = false
+        self.showToast(self.meetingErrorText(e, 'Unable to join meeting.'), null, 'error')
+      })
+    },
+    endMeeting(meeting) {
+      if (!meeting || meeting.can_end === false || this.meetingBusy) {
+        return
+      }
+      if (!window.confirm('End the meeting for everyone?')) {
+        return
+      }
+      var name = this.meetingIdentifier(meeting)
+      if (!name) {
+        return
+      }
+      var self = this
+      this.meetingBusy = true
+      apiPost('/api/method/backend_custom_app.api.messages.end_meeting', {
+        meeting: name,
+        origin: self.meetingOriginId
+      }).then(function(data) {
+        self.meetingBusy = false
+        self.afterMeetingAction(data, 'Meeting ended.')
+      }).catch(function() {
+        self.meetingBusy = false
+        self.showToast("Couldn't end the meeting. Please try again.", null, 'error')
+      })
+    },
+    cancelMeeting(meeting) {
+      if (!meeting || meeting.can_cancel === false || this.meetingBusy) {
+        return
+      }
+      var name = this.meetingIdentifier(meeting)
+      if (!name) {
+        return
+      }
+      var self = this
+      this.meetingBusy = true
+      apiPost('/api/method/backend_custom_app.api.messages.cancel_meeting', {
+        meeting: name,
+        origin: self.meetingOriginId
+      }).then(function(data) {
+        self.meetingBusy = false
+        self.afterMeetingAction(data, 'Meeting cancelled.')
+      }).catch(function(e) {
+        self.meetingBusy = false
+        self.showToast(self.meetingErrorText(e, 'Unable to cancel meeting.'), null, 'error')
+      })
+    },
+    handleMeetingUpdated(data) {
+      if (!data || typeof data !== 'object') {
+        return
+      }
+      if (data.origin && data.origin === this.meetingOriginId) {
+        return
+      }
+      if (data.policy !== undefined || data.meeting_policy !== undefined) {
+        this.applyMeetingPolicy(data)
+        this.refreshGroups()
+        return
+      }
+      var groupName = String(data.group || '')
+      if (groupName && this.activeGroup && groupName !== this.activeGroup.name) {
+        return
+      }
+      this.applyMeetingUpdate(data)
+      if (data.group) {
+        this.refreshMeetingPreviews()
+      }
+    },
+    canManageGroupAdminMember(member) {
+      if (!this.canManageGroupAdmins || this.groupAdminBusy || !member) {
+        return false
+      }
+      if (!this.activeGroup || (!this.activeGroup.is_custom && this.activeGroup.group_type !== 'Custom')) {
+        return false
+      }
+      return member.role_label === 'Admin' || member.role_label === 'Instructor'
+    },
+    toggleGroupAdmin(member) {
+      if (!this.canManageGroupAdminMember(member) || !this.activeGroup) {
+        return
+      }
+      var self = this
+      var method = member.is_group_admin ? 'dismiss_group_member' : 'promote_group_member'
+      var successText = member.is_group_admin ? 'Group admin dismissed.' : 'Group admin added.'
+      this.groupAdminBusy = true
+      apiPost('/api/method/backend_custom_app.api.messages.' + method, {
+        group: this.activeGroup.name,
+        member: member.user
+      }).then(function() {
+        self.groupAdminBusy = false
+        self.showToast(successText, null, '')
+        self.handleGroupAdminsChanged()
+      }).catch(function(e) {
+        var message = e && e.message ? e.message : 'Unable to change group admins.'
+        self.groupAdminBusy = false
+        self.showToast(message, null, 'error')
+      })
     },
     openSendRules() {
       if (!this.activeGroup || !this.canManageSendRules) {
@@ -3738,6 +4431,9 @@ export default {
       this.sendRuleHandler = function(data) {
         self.handleSendRulesChanged(data)
       }
+      this.meetingHandler = function(data) {
+        self.handleMeetingUpdated(data)
+      }
       var bindExisting = function() {
         var realtime = null
         if (window.frappe && window.frappe.realtime && window.frappe.realtime.socket) {
@@ -3758,6 +4454,7 @@ export default {
         realtime.on('messages_group_deleted', self.groupDeletedHandler)
         realtime.on('messages_group_list_changed', self.groupListChangedHandler)
         realtime.on('messages_group_send_rules_changed', self.sendRuleHandler)
+        realtime.on('meeting_updated', self.meetingHandler)
         self.realtimeHandlerBound = true
         self.realtimeTarget = realtime
         return true
@@ -3787,10 +4484,10 @@ export default {
         self.socket.on('messages_group_typing', self.typingHandler)
         self.socket.on('messages_group_cleared', self.groupClearedHandler)
         self.socket.on('messages_group_deleted', self.groupDeletedHandler)
-          self.socket.on('messages_group_list_changed', self.groupListChangedHandler)
-          self.socket.on('messages_group_send_rules_changed', self.sendRuleHandler)
-          self.socket.on('connect_error', function() {
-
+        self.socket.on('messages_group_list_changed', self.groupListChangedHandler)
+        self.socket.on('messages_group_send_rules_changed', self.sendRuleHandler)
+        self.socket.on('meeting_updated', self.meetingHandler)
+        self.socket.on('connect_error', function() {
           if (self.realtimeTarget && self.realtimeTarget !== self.socket) {
             return
           }
@@ -3833,6 +4530,9 @@ export default {
         if (this.sendRuleHandler) {
           this.realtimeTarget.off('messages_group_send_rules_changed', this.sendRuleHandler)
         }
+        if (this.meetingHandler) {
+          this.realtimeTarget.off('meeting_updated', this.meetingHandler)
+        }
       }
       if (this.socket && this.socket.disconnect) {
         this.socket.disconnect()
@@ -3849,6 +4549,31 @@ export default {
       this.groupDeletedHandler = null
       this.groupListChangedHandler = null
       this.sendRuleHandler = null
+      this.meetingHandler = null
+    },
+    startMeetingRefresh() {
+      if (this.meetingRefreshTimer) {
+        return
+      }
+      var self = this
+      this.meetingRefreshTimer = setInterval(function() {
+        if (document.visibilityState !== 'visible' || !document.hasFocus()) {
+          return
+        }
+        var group = self.activeGroup
+        if (!group || !group.name) {
+          return
+        }
+        var name = group.name
+        self.loadMeetings(name)
+        self.refreshMeetingPreviews()
+      }, 15000)
+    },
+    stopMeetingRefresh() {
+      if (this.meetingRefreshTimer) {
+        clearInterval(this.meetingRefreshTimer)
+        this.meetingRefreshTimer = null
+      }
     },
     startPolling() {
       var self = this
@@ -3858,6 +4583,7 @@ export default {
           self.loadMessages(self.activeGroup.name)
           if (self.infoOpen) {
             self.loadSharedItems('all')
+            self.loadMeetings(self.activeGroup.name)
           }
         }
       }, 30000)
@@ -4080,6 +4806,16 @@ export default {
   padding: 12px;
   color: #64748b;
   font-size: 12px;
+}
+.refresh-notice {
+  margin: 8px 12px 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #fff6e8;
+  color: #8a5a16;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(69, 61, 137, 0.07);
 }
 .group-row {
   width: 100%;
@@ -4311,6 +5047,22 @@ export default {
   box-shadow: 0 2px 8px rgba(69, 61, 137, 0.08);
   padding: 5px 12px;
   border-radius: 999px;
+}
+.system-message-chip {
+  width: fit-content;
+  max-width: 86%;
+  margin: 10px auto 2px auto;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  border: 1px solid #ece6fb;
+  border-radius: 999px;
+  background: #f8f6ff;
+  box-shadow: 0 4px 12px rgba(69, 61, 137, 0.07);
+  color: #6c638f;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
 }
 .floating-date-chip {
   position: sticky;
@@ -4982,6 +5734,32 @@ export default {
   color: #7c6ee6;
   font-size: 10px;
   font-weight: 700;
+}
+.member-admin-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f1ecff;
+  color: #6b5bd6;
+  font-size: 9px;
+  font-weight: 800;
+}
+.member-admin-btn {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid #ded6f6;
+  border-radius: 999px;
+  background: linear-gradient(105deg, #453D89, #C8499A);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.member-admin-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .member-readonly-tag {
   flex: 0 0 auto;

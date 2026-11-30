@@ -84,6 +84,18 @@
                   <input v-model="filters.endDate" type="date" :disabled="loading" />
                 </label>
 
+                <label class="filter-field">
+                  <span>Student group</span>
+                  <select v-model="filters.studentGroup" :disabled="loading">
+                    <option value="">All my groups</option>
+                    <option
+                      v-for="group in attendanceSummary.student_groups"
+                      :key="group.value"
+                      :value="group.value"
+                    >{{ group.label }}</option>
+                  </select>
+                </label>
+
                 <div class="toolbar-actions">
                   <button type="button" class="primary-btn" :disabled="loading" @click="applyFilter">Apply Filter</button>
                   <button type="button" class="secondary-btn" :disabled="loading" @click="resetFilters">Reset</button>
@@ -115,9 +127,35 @@
                 <div class="stat-icon blue">♙</div>
                 <span class="stat-tag">STUDENTS</span>
               </div>
-              <div class="stat-body">
-                <span>My Students</span>
-                <strong>{{ students.length }}</strong>
+              <div class="stat-body tri-metric">
+                <div>
+                  <span>My Students</span>
+                  <strong>{{ attendanceSummary.total_students || students.length }}</strong>
+                </div>
+                <div
+                  class="stat-metric-action"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Open present students"
+                  @click.stop="openAttendanceDrilldown('Present')"
+                  @keydown.enter.stop.prevent="openAttendanceDrilldown('Present')"
+                  @keydown.space.stop.prevent="openAttendanceDrilldown('Present')"
+                >
+                  <span>Present</span>
+                  <strong>{{ attendanceSummary.present }}</strong>
+                </div>
+                <div
+                  class="stat-metric-action"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Open absent students"
+                  @click.stop="openAttendanceDrilldown('Absent')"
+                  @keydown.enter.stop.prevent="openAttendanceDrilldown('Absent')"
+                  @keydown.space.stop.prevent="openAttendanceDrilldown('Absent')"
+                >
+                  <span>Absent</span>
+                  <strong>{{ attendanceSummary.absent }}</strong>
+                </div>
               </div>
               <div class="stat-footer">
                 <span class="green-dot"></span>
@@ -359,9 +397,25 @@
                 <div class="panel-total">
                   <span>RANGE TOTALS</span>
                   <strong class="attendance-totals">
-                    <span>Present {{ attendanceTotals.present }}</span>
+                    <span
+                      class="attendance-total-action"
+                      role="button"
+                      tabindex="0"
+                      aria-label="Open present students"
+                      @click.stop="openAttendanceDrilldown('Present')"
+                      @keydown.enter.stop.prevent="openAttendanceDrilldown('Present')"
+                      @keydown.space.stop.prevent="openAttendanceDrilldown('Present')"
+                    >Present {{ attendanceTotals.present }}</span>
                     <i aria-hidden="true">·</i>
-                    <span>Absent {{ attendanceTotals.absent }}</span>
+                    <span
+                      class="attendance-total-action"
+                      role="button"
+                      tabindex="0"
+                      aria-label="Open absent students"
+                      @click.stop="openAttendanceDrilldown('Absent')"
+                      @keydown.enter.stop.prevent="openAttendanceDrilldown('Absent')"
+                      @keydown.space.stop.prevent="openAttendanceDrilldown('Absent')"
+                    >Absent {{ attendanceTotals.absent }}</span>
                   </strong>
                 </div>
               </div>
@@ -465,6 +519,7 @@
               </a>
             </div>
           </section>
+
         </template>
       </div>
     </main>
@@ -473,9 +528,12 @@
 
 <script>
 import { getContext, isInstructorUser } from '@/lib/context'
+import { dashboardListUrl } from '@/lib/desk'
 
 export default {
   name: 'InstructorDashboard',
+
+  components: {},
 
   data() {
     return {
@@ -494,8 +552,20 @@ export default {
         students_count: 0,
         sessions_count: 0,
       },
-      filters: { startDate: '', endDate: '' },
+      attendanceSummary: {
+        total_students: 0,
+        present: 0,
+        absent: 0,
+        present_records: 0,
+        absent_records: 0,
+        student_groups: [],
+        start_date: '',
+        end_date: '',
+        student_group: '',
+      },
+      filters: { startDate: '', endDate: '', studentGroup: '' },
       appliedRange: { start: '', end: '' },
+      appliedGroup: '',
       filterError: null,
     }
   },
@@ -510,7 +580,30 @@ export default {
     },
 
     hasActiveFilters() {
-      return Boolean(this.appliedRange.start || this.appliedRange.end)
+      return Boolean(
+        this.appliedRange.start ||
+        this.appliedRange.end ||
+        this.appliedGroup
+      )
+    },
+
+    instructorGroupFilters() {
+      var selected = this.appliedGroup || this.filters.studentGroup
+
+      if (selected) {
+        return [selected]
+      }
+
+      var options = this.attendanceSummary.student_groups || []
+      var groups = []
+
+      for (var index = 0; index < options.length; index++) {
+        if (options[index].value) {
+          groups.push(options[index].value)
+        }
+      }
+
+      return groups
     },
 
     courseSchedulePath() {
@@ -655,7 +748,21 @@ export default {
     },
 
     attendanceListPath() {
-      return '/desk/student-attendance'
+      var range = this.activeAttendanceRange()
+      var filters = {}
+
+      filters['Student Attendance.docstatus'] = 1
+      filters['Student Attendance.date'] = [
+        'Between',
+        [range.start || this.todayIso(), range.end || this.todayIso()],
+      ]
+
+      var groups = this.instructorGroupFilters
+      if (groups.length) {
+        filters['Student Attendance.student_group'] = ['in', groups]
+      }
+
+      return dashboardListUrl('Student Attendance', filters)
     },
   },
 
@@ -751,7 +858,7 @@ export default {
           return
         }
 
-        const params = new URLSearchParams()
+        var params = new URLSearchParams()
 
         if (this.appliedRange.start) {
           params.set('start_date', this.appliedRange.start)
@@ -761,9 +868,9 @@ export default {
           params.set('end_date', this.appliedRange.end)
         }
 
-        const query = params.toString() ? `?${params.toString()}` : ''
-        const result = await this.fetchJson(
-          `/api/method/backend_custom_app.api.education.get_dashboard${query}`
+        var query = params.toString() ? '?' + params.toString() : ''
+        var result = await this.fetchJson(
+          '/api/method/backend_custom_app.api.education.get_dashboard' + query
         )
 
         if (result?.message) {
@@ -773,9 +880,30 @@ export default {
           }
 
         }
+
+        var attendanceParams = new URLSearchParams(params.toString())
+
+        if (this.appliedGroup) {
+          attendanceParams.set('student_group', this.appliedGroup)
+        }
+
+        var attendanceQuery = attendanceParams.toString()
+          ? '?' + attendanceParams.toString()
+          : ''
+        var attendanceResult = await this.fetchJson(
+          '/api/method/backend_custom_app.api.education.get_instructor_students_attendance' +
+          attendanceQuery
+        )
+
+        if (attendanceResult?.message) {
+          this.attendanceSummary = {
+            ...this.attendanceSummary,
+            ...attendanceResult.message,
+          }
+        }
       } catch (error) {
-        console.error('Instructor dashboard API error:', error)
-        this.error = error?.message || 'Unable to load dashboard data.'
+        console.error('Instructor dashboard API error')
+        this.error = 'Could not load attendance. Try again.'
       } finally {
         this.loading = false
       }
@@ -810,14 +938,75 @@ export default {
       }
 
       this.appliedRange = { start, end }
+      this.appliedGroup = String(this.filters.studentGroup || '').trim()
       this.load()
     },
 
     resetFilters() {
       this.filterError = null
       this.appliedRange = { start: '', end: '' }
-      this.filters = { startDate: '', endDate: '' }
+      this.appliedGroup = ''
+      this.filters = { startDate: '', endDate: '', studentGroup: '' }
       this.load()
+    },
+
+    todayIso() {
+      var today = new Date()
+      var month = String(today.getMonth() + 1)
+      var day = String(today.getDate())
+      if (month.length === 1) {
+        month = '0' + month
+      }
+      if (day.length === 1) {
+        day = '0' + day
+      }
+      return String(today.getFullYear()) + '-' + month + '-' + day
+    },
+
+    activeAttendanceRange() {
+      var summary = this.attendanceSummary
+      if (summary.start_date && summary.end_date) {
+        return { start: summary.start_date, end: summary.end_date }
+      }
+
+      var trendRange = this.dashboard?.attendance?.trend_range
+      if (trendRange && trendRange.start_date && trendRange.end_date) {
+        return { start: trendRange.start_date, end: trendRange.end_date }
+      }
+      var filters = this.dashboard?.filters
+      if (filters && filters.start_date && filters.end_date) {
+        return { start: filters.start_date, end: filters.end_date }
+      }
+      if (this.appliedRange.start && this.appliedRange.end) {
+        return {
+          start: this.appliedRange.start,
+          end: this.appliedRange.end,
+        }
+      }
+      var today = this.todayIso()
+      return { start: today, end: today }
+    },
+
+    openAttendanceDrilldown(status) {
+      var range = this.activeAttendanceRange()
+      var filters = {}
+
+      filters['Student Attendance.docstatus'] = 1
+      filters['Student Attendance.date'] = [
+        'Between',
+        [range.start || this.todayIso(), range.end || this.todayIso()],
+      ]
+
+      if (status) {
+        filters['Student Attendance.status'] = status
+      }
+
+      var groups = this.instructorGroupFilters
+      if (groups.length) {
+        filters['Student Attendance.student_group'] = ['in', groups]
+      }
+
+      this.navigateToDesk(dashboardListUrl('Student Attendance', filters))
     },
 
     navigateToDesk(path) {
@@ -1329,6 +1518,37 @@ export default {
   letter-spacing: 0;
 }
 
+.stat-body.tri-metric {
+  display: flex;
+  gap: 10px;
+}
+
+.stat-body.tri-metric > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-body.tri-metric strong {
+  font-size: 21px;
+}
+
+.stat-metric-action {
+  padding: 4px;
+  margin: -4px;
+
+  border-radius: 12px;
+
+  cursor: pointer;
+  outline: none;
+
+  transition: background 0.18s ease;
+}
+
+.stat-metric-action:hover,
+.stat-metric-action:focus-visible {
+  background: rgba(69, 61, 137, 0.08);
+}
+
 .stat-footer {
   position: relative;
   z-index: 2;
@@ -1751,6 +1971,25 @@ export default {
   opacity: 0.65;
 }
 
+.filter-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+
+  border: 1px solid #dfe7f1;
+  border-radius: 8px;
+
+  color: #1f2937;
+  background: #f8fafc;
+
+  font: inherit;
+  font-size: 12px;
+}
+
+.filter-field select:disabled {
+  opacity: 0.65;
+}
+
 .toolbar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1987,6 +2226,19 @@ export default {
   color: #94a3b8;
 
   font-style: normal;
+}
+
+.attendance-total-action {
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+  padding: 2px 4px;
+  transition: background 0.18s ease;
+}
+
+.attendance-total-action:hover,
+.attendance-total-action:focus-visible {
+  background: rgba(69, 61, 137, 0.1);
 }
 
 .chart-legend {
@@ -2731,7 +2983,8 @@ export default {
 
   .toolbar-fields,
   .filter-field,
-  .filter-field input {
+  .filter-field input,
+  .filter-field select {
     min-width: 0;
     width: 100%;
   }

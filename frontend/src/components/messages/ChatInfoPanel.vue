@@ -25,6 +25,22 @@
           <span>Members</span>
         </button>
       </div>
+      <button type="button" class="info-send-rule-row" aria-label="Group admins" v-on:click="$emit('open-group-admins')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.2-2.8 7.6-7 9.5-4.2-1.9-7-5.3-7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="info-send-rule-copy">
+          <span class="info-send-rule-name">Group admins</span>
+          <span class="info-send-rule-helper">{{ groupAdminsLabel }}</span>
+        </span>
+        <span class="info-send-rule-arrow">›</span>
+      </button>
+      <button type="button" class="info-send-rule-row" aria-label="Meetings" v-on:click="$emit('open-meetings')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span class="info-send-rule-copy">
+          <span class="info-send-rule-name">Meetings</span>
+          <span class="info-send-rule-helper">{{ meetingPolicyLabel }}</span>
+        </span>
+        <span class="info-send-rule-arrow">›</span>
+      </button>
       <button v-if="canManageSendRules" type="button" class="info-send-rule-row" aria-label="Who can send messages" v-on:click="$emit('open-send-rules')">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
         <span class="info-send-rule-copy">
@@ -104,6 +120,17 @@
           <span>Delete group</span>
         </button>
       </div>
+      <GroupAdminsPanel
+        v-if="groupAdminsOpen"
+        v-bind:group="group"
+        v-bind:members="members"
+        v-bind:admins="adminList"
+        v-bind:can-manage="canManageAdmins"
+        v-bind:editable="editableAdmins"
+        v-on:back="$emit('close-group-admins')"
+        v-on:toast="$emit('group-admins-toast', $event)"
+        v-on:changed="$emit('group-admins-changed')"
+      />
       <GroupSendRulesPanel
         v-if="sendRulesOpen"
         v-bind:group="group"
@@ -113,17 +140,39 @@
         v-on:toast="$emit('send-rules-toast', $event)"
         v-on:changed="$emit('send-rules-changed')"
       />
+      <MeetingPanel
+        v-if="meetingsOpen"
+        v-bind:group="group"
+        v-bind:group-name="title"
+        v-bind:meetings="meetings"
+        v-bind:policy="meetingPolicy"
+        v-bind:can-start="canStartMeeting"
+        v-bind:can-schedule="canScheduleMeeting"
+        v-bind:can-change-policy="canChangeMeetingPolicy"
+        v-bind:busy="meetingBusy"
+        v-on:back="$emit('close-meetings')"
+        v-on:start="$emit('meeting-start', $event)"
+        v-on:schedule="$emit('meeting-schedule')"
+        v-on:join="$emit('meeting-join', $event)"
+        v-on:end="$emit('meeting-end', $event)"
+        v-on:cancel="$emit('meeting-cancel', $event)"
+        v-on:policy="$emit('meeting-policy', $event)"
+      />
     </aside>
   </section>
 </template>
 
 <script>
+import GroupAdminsPanel from '@/components/messages/GroupAdminsPanel.vue'
 import GroupSendRulesPanel from '@/components/messages/GroupSendRulesPanel.vue'
+import MeetingPanel from '@/components/messages/MeetingPanel.vue'
 
 export default {
   name: 'ChatInfoPanel',
   components: {
-    GroupSendRulesPanel
+    GroupAdminsPanel,
+    GroupSendRulesPanel,
+    MeetingPanel
   },
   props: {
     title: {
@@ -211,6 +260,54 @@ export default {
     sendRulesOpen: {
       type: Boolean,
       default: false
+    },
+    admins: {
+      type: Array,
+      default: function() {
+        return []
+      }
+    },
+    canManageAdmins: {
+      type: Boolean,
+      default: false
+    },
+    editableAdmins: {
+      type: Boolean,
+      default: false
+    },
+    groupAdminsOpen: {
+      type: Boolean,
+      default: false
+    },
+    meetings: {
+      type: Array,
+      default: function() {
+        return []
+      }
+    },
+    meetingPolicy: {
+      type: String,
+      default: 'group_admins'
+    },
+    canStartMeeting: {
+      type: Boolean,
+      default: false
+    },
+    canScheduleMeeting: {
+      type: Boolean,
+      default: false
+    },
+    canChangeMeetingPolicy: {
+      type: Boolean,
+      default: false
+    },
+    meetingsOpen: {
+      type: Boolean,
+      default: false
+    },
+    meetingBusy: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -222,6 +319,69 @@ export default {
     }
   },
   computed: {
+    adminList() {
+      var list = []
+      var seen = {}
+      var i = 0
+      if (this.admins.length > 0) {
+        while (i < this.admins.length) {
+          var row = this.admins[i] || {}
+          var user = String(row.user || '')
+          if (user && !seen[user]) {
+            seen[user] = true
+            list.push({
+              user: user,
+              source: String(row.source || ''),
+              display_name: this.memberDisplayName(user)
+            })
+          }
+          i = i + 1
+        }
+        return list
+      }
+      i = 0
+      while (i < this.members.length) {
+        var member = this.members[i]
+        var memberUser = member && member.user ? String(member.user) : ''
+        if (memberUser && member.is_group_admin && !seen[memberUser]) {
+          seen[memberUser] = true
+          list.push({
+            user: memberUser,
+            source: String(member.group_admin_source || ''),
+            display_name: this.memberDisplayName(memberUser)
+          })
+        }
+        i = i + 1
+      }
+      return list
+    },
+    groupAdminsLabel() {
+      if (!this.editableAdmins) {
+        return 'Set automatically'
+      }
+      var names = []
+      var i = 0
+      while (i < this.adminList.length) {
+        names.push(this.adminList[i].display_name)
+        i = i + 1
+      }
+      if (names.length === 0) {
+        return 'None'
+      }
+      if (names.length === 1) {
+        return names[0]
+      }
+      if (names.length === 2) {
+        return names[0] + ' and ' + names[1]
+      }
+      return names[0] + ', ' + names[1] + ' +' + String(names.length - 2) + ' more'
+    },
+    meetingPolicyLabel() {
+      if (this.meetingPolicy === 'all_members') {
+        return 'All members can start'
+      }
+      return 'Group admins only'
+    },
     sendModeLabel() {
       if (this.sendMode === 'admins_instructors') {
         return 'Only admins and instructors'
@@ -280,6 +440,17 @@ export default {
   methods: {
     setTab(tab) {
       this.activeTab = tab
+    },
+    memberDisplayName(user) {
+      var i = 0
+      while (i < this.members.length) {
+        var member = this.members[i]
+        if (member && member.user === user) {
+          return String(member.display_name || user)
+        }
+        i = i + 1
+      }
+      return String(user)
     },
     expand() {
       if (this.activeTab === 'media') {

@@ -127,6 +127,14 @@
           </button>
         </div>
 
+        <div
+          v-if="teacherAttendanceNotice"
+          class="teacher-attendance-notice"
+          role="status"
+        >
+          {{ teacherAttendanceNotice }}
+        </div>
+
         <!-- =================================================
              DATE RANGE FILTERS (admin)
         ================================================== -->
@@ -173,6 +181,82 @@
                 type="date"
                 :disabled="adminLoading"
               />
+            </label>
+
+            <label class="filter-field">
+              <span>Academic year</span>
+
+              <select
+                v-model="adminAttendanceFilters.academicYear"
+                :disabled="adminLoading"
+              >
+                <option value="">All years</option>
+
+                <option
+                  v-for="option in adminFilterOptions.academic_years"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Academic term</span>
+
+              <select
+                v-model="adminAttendanceFilters.academicTerm"
+                :disabled="adminLoading"
+              >
+                <option value="">All terms</option>
+
+                <option
+                  v-for="option in adminFilterOptions.academic_terms"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Program</span>
+
+              <select
+                v-model="adminAttendanceFilters.program"
+                :disabled="adminLoading"
+              >
+                <option value="">All programs</option>
+
+                <option
+                  v-for="option in adminFilterOptions.programs"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Student group</span>
+
+              <select
+                v-model="adminAttendanceFilters.studentGroup"
+                :disabled="adminLoading"
+              >
+                <option value="">All groups</option>
+
+                <option
+                  v-for="option in adminFilterOptions.student_groups"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
             </label>
 
           </div>
@@ -258,7 +342,15 @@
                 </strong>
               </div>
 
-              <div>
+              <div
+                class="stat-metric-action"
+                role="button"
+                tabindex="0"
+                aria-label="Open present students"
+                @click.stop="openStudentDrilldown('Present')"
+                @keydown.enter.stop.prevent="openStudentDrilldown('Present')"
+                @keydown.space.stop.prevent="openStudentDrilldown('Present')"
+              >
                 <span>
                   Present
                 </span>
@@ -268,7 +360,15 @@
                 </strong>
               </div>
 
-              <div>
+              <div
+                class="stat-metric-action"
+                role="button"
+                tabindex="0"
+                aria-label="Open absent students"
+                @click.stop="openStudentDrilldown('Absent')"
+                @keydown.enter.stop.prevent="openStudentDrilldown('Absent')"
+                @keydown.space.stop.prevent="openStudentDrilldown('Absent')"
+              >
                 <span>
                   Absent
                 </span>
@@ -324,23 +424,39 @@
                 </strong>
               </div>
 
-              <div>
+              <div
+                class="stat-metric-action"
+                role="button"
+                tabindex="0"
+                aria-label="Open present teachers"
+                @click.stop="openTeacherDrilldown('Present')"
+                @keydown.enter.stop.prevent="openTeacherDrilldown('Present')"
+                @keydown.space.stop.prevent="openTeacherDrilldown('Present')"
+              >
                 <span>
                   Present
                 </span>
 
                 <strong>
-                  {{ adminStats.teachers.present }}
+                  {{ adminStats.teachers.present_records }}
                 </strong>
               </div>
 
-              <div>
+              <div
+                class="stat-metric-action"
+                role="button"
+                tabindex="0"
+                aria-label="Open absent teachers"
+                @click.stop="openTeacherDrilldown('Absent')"
+                @keydown.enter.stop.prevent="openTeacherDrilldown('Absent')"
+                @keydown.space.stop.prevent="openTeacherDrilldown('Absent')"
+              >
                 <span>
                   Absent
                 </span>
 
                 <strong>
-                  {{ adminStats.teachers.absent }}
+                  {{ adminStats.teachers.absent_records }}
                 </strong>
               </div>
 
@@ -622,9 +738,9 @@
               role="link"
               tabindex="0"
               aria-label="Open the student attendance list"
-              @click="navigateToDesk(attendanceDeskUrl)"
-              @keydown.enter.prevent="navigateToDesk(attendanceDeskUrl)"
-              @keydown.space.prevent="navigateToDesk(attendanceDeskUrl)"
+              @click="openStudentDrilldown('')"
+              @keydown.enter.prevent="openStudentDrilldown('')"
+              @keydown.space.prevent="openStudentDrilldown('')"
             >
 
               <div class="panel-header">
@@ -852,6 +968,7 @@
           </aside>
 
         </section>
+
         </template>
 
         <StudentDashboard v-else-if="isStudent" />  
@@ -866,7 +983,9 @@
 <script>
 import Sidebar from '@/components/Sidebar.vue'
 import StudentDashboard from '@/pages/StudentDashboard.vue'
+import { apiGet } from '@/lib/api'
 import { getContext, isInstructorUser, isStaffUser, isStudentUser } from '@/lib/context'
+import { dashboardListUrl } from '@/lib/desk'
 
 /*
  * Default reporting window: the 1st of the current month through today.
@@ -970,7 +1089,30 @@ export default {
 
       adminRequestSeq: 0,
 
+      adminAttendanceFilters: {
+        academicYear: '',
+        academicTerm: '',
+        program: '',
+        studentGroup: '',
+      },
+
+      adminAppliedFilters: {
+        academicYear: '',
+        academicTerm: '',
+        program: '',
+        studentGroup: '',
+      },
+
+      adminFilterOptions: {
+        academic_years: [],
+        academic_terms: [],
+        programs: [],
+        student_groups: [],
+      },
+
       filterError: null,
+
+      teacherAttendanceNotice: '',
 
       profileTabs: ['Personal', 'Contact', 'Academic'],
 
@@ -1174,17 +1316,16 @@ export default {
     },
 
     hasCustomAdminRange() {
-      return this.adminStats?.period?.source === 'custom'
-    },
+      if (this.adminStats?.period?.source === 'custom') {
+        return true
+      }
 
-    attendanceDeskUrl() {
-      /*
-       * Desk list view behind the Attendance graph card: submitted
-       * (docstatus 1) attendance rows for the default admin group.
-       * Kept as a computed so the query string never has to be
-       * HTML-escaped inside the template attribute.
-       */
-      return '/desk/student-attendance?docstatus=1&student_group=2026-27+CSE+-+Programming+Fundamentals'
+      return Boolean(
+        this.adminAppliedFilters.academicYear ||
+        this.adminAppliedFilters.academicTerm ||
+        this.adminAppliedFilters.program ||
+        this.adminAppliedFilters.studentGroup
+      )
     },
 
     chartFeesMax() {
@@ -1384,6 +1525,7 @@ reportDashboardHeight() {
         }
 
         if (isStaffUser(this.context)) {
+          await this.loadAdminFilterOptions()
           await this.loadAdminStats()
 
           this.dashboard = {
@@ -1434,6 +1576,20 @@ reportDashboardHeight() {
 
         if (this.adminAppliedRange.end) {
           params.set('end_date', this.adminAppliedRange.end)
+        }
+
+        var applied = this.adminAppliedFilters
+        if (applied.academicYear) {
+          params.set('academic_year', applied.academicYear)
+        }
+        if (applied.academicTerm) {
+          params.set('academic_term', applied.academicTerm)
+        }
+        if (applied.program) {
+          params.set('program', applied.program)
+        }
+        if (applied.studentGroup) {
+          params.set('student_group', applied.studentGroup)
         }
 
         const query = params.toString()
@@ -1496,6 +1652,12 @@ reportDashboardHeight() {
       }
 
       this.adminAppliedRange = { start, end }
+      this.adminAppliedFilters = {
+        academicYear: this.adminAttendanceFilters.academicYear,
+        academicTerm: this.adminAttendanceFilters.academicTerm,
+        program: this.adminAttendanceFilters.program,
+        studentGroup: this.adminAttendanceFilters.studentGroup,
+      }
       this.loadAdminStats()
     },
 
@@ -1508,7 +1670,190 @@ reportDashboardHeight() {
         startDate: adminRange.start,
         endDate: adminRange.end,
       }
+      this.adminAttendanceFilters = {
+        academicYear: '',
+        academicTerm: '',
+        program: '',
+        studentGroup: '',
+      }
+      this.adminAppliedFilters = {
+        academicYear: '',
+        academicTerm: '',
+        program: '',
+        studentGroup: '',
+      }
       this.loadAdminStats()
+    },
+
+    activeAdminRange() {
+      var period = this.adminStats?.period
+      if (period && period.from_date && period.to_date) {
+        return { start: period.from_date, end: period.to_date }
+      }
+      if (this.adminAppliedRange.start && this.adminAppliedRange.end) {
+        return {
+          start: this.adminAppliedRange.start,
+          end: this.adminAppliedRange.end,
+        }
+      }
+      return {
+        start: this.adminFilters.startDate,
+        end: this.adminFilters.endDate,
+      }
+    },
+
+    filledAdminRange() {
+      var range = this.activeAdminRange()
+      var fallback = defaultAdminRange()
+
+      return {
+        start: range.start || fallback.start,
+        end: range.end || fallback.end,
+      }
+    },
+
+    attendanceListApiParams(status) {
+      var params = new URLSearchParams()
+      var range = this.filledAdminRange()
+      var applied = this.adminAppliedFilters
+
+      params.append('start_date', range.start)
+      params.append('end_date', range.end)
+      params.append('status', status)
+      params.append('docstatus', 'Submitted')
+
+      if (applied.academicYear) {
+        params.append('academic_year', applied.academicYear)
+      }
+      if (applied.academicTerm) {
+        params.append('academic_term', applied.academicTerm)
+      }
+      if (applied.program) {
+        params.append('program', applied.program)
+      }
+      if (applied.studentGroup) {
+        params.append('student_group', applied.studentGroup)
+      }
+
+      return params.toString()
+    },
+
+    openStudentDrilldown(status) {
+      var self = this
+      var applied = this.adminAppliedFilters
+
+      apiGet(
+        '/api/method/backend_custom_app.api.attendance_links.get_attendance_list_filters?' +
+          this.attendanceListApiParams(status)
+      )
+        .then(function (payload) {
+          var data = (payload && payload.message) || payload || {}
+          var range = self.filledAdminRange()
+          var filters = {}
+
+          filters['Student Attendance.docstatus'] = data.docstatus || 1
+          filters['Student Attendance.date'] = [
+            'Between',
+            [data.start_date || range.start, data.end_date || range.end],
+          ]
+
+          if (data.status) {
+            filters['Student Attendance.status'] = data.status
+          }
+
+          var groups = data.student_groups || []
+          if (groups.length) {
+            filters['Student Attendance.student_group'] = ['in', groups]
+          }
+
+          self.navigateToDesk(dashboardListUrl('Student Attendance', filters))
+        })
+        .catch(function () {
+          var range = self.filledAdminRange()
+          var filters = {}
+
+          filters['Student Attendance.docstatus'] = 1
+          filters['Student Attendance.date'] = [
+            'Between',
+            [range.start, range.end],
+          ]
+          if (status) {
+            filters['Student Attendance.status'] = status
+          }
+          if (applied.studentGroup) {
+            filters['Student Attendance.student_group'] = [
+              'in',
+              [applied.studentGroup],
+            ]
+          }
+
+          self.navigateToDesk(dashboardListUrl('Student Attendance', filters))
+        })
+    },
+
+    openTeacherDrilldown(status) {
+      var self = this
+
+      self.teacherAttendanceNotice = ''
+
+      apiGet(
+        '/api/method/backend_custom_app.api.attendance_links.get_attendance_list_filters?' +
+          this.attendanceListApiParams(status)
+      )
+        .then(function (payload) {
+          var data = (payload && payload.message) || payload || {}
+
+          if (!data.available) {
+            self.teacherAttendanceNotice = data.message || 'Teacher attendance is not available.'
+            return
+          }
+
+          var range = self.filledAdminRange()
+          var filters = {}
+
+          filters['Attendance.docstatus'] = data.docstatus || 1
+          filters['Attendance.attendance_date'] = [
+            'Between',
+            [data.start_date || range.start, data.end_date || range.end],
+          ]
+          if (data.status) {
+            filters['Attendance.status'] = data.status
+          }
+
+          var employees = data.employees || []
+          if (employees.length) {
+            filters['Attendance.employee'] = ['in', employees]
+          }
+
+          self.navigateToDesk(dashboardListUrl('Attendance', filters))
+        })
+        .catch(function (error) {
+          self.teacherAttendanceNotice = (error && error.message) || 'Teacher attendance is not available.'
+        })
+    },
+
+    loadAdminFilterOptions() {
+      var self = this
+
+      return apiGet(
+        '/api/method/backend_custom_app.api.attendance_links.get_admin_attendance_filter_options'
+      )
+        .then(function (payload) {
+          self.adminFilterOptions = {
+            academic_years: payload.academic_years || [],
+            academic_terms: payload.academic_terms || [],
+            programs: payload.programs || [],
+            student_groups: payload.student_groups || [],
+          }
+        })
+        .catch(function () {
+          self.adminFilterOptions = {
+            academic_years: [],
+            academic_terms: [],
+            programs: [],
+            student_groups: [],
+          }
+        })
     },
 
     navigateToDesk(path) {
@@ -2422,6 +2767,24 @@ padding: 24px 32px;
   font-weight: 700;
 
   cursor: pointer;
+}
+
+.teacher-attendance-notice {
+  margin: 16px 0;
+
+  padding: 13px 15px;
+
+  border: 1px solid #eceaf4;
+
+  border-radius: 12px;
+
+  color: #5b547d;
+
+  background: #ffffff;
+
+  box-shadow: 0 8px 24px rgba(69, 61, 137, 0.08);
+
+  font-size: 10px;
 }
 
 /* Retry button inside the "dashboard could not load" hero state
@@ -3646,6 +4009,20 @@ padding: 24px 32px;
   font-size: 21px;
 }
 
+.stat-metric-action {
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+  padding: 4px;
+  margin: -4px;
+  transition: background 0.18s ease;
+}
+
+.stat-metric-action:hover,
+.stat-metric-action:focus-visible {
+  background: rgba(69, 61, 137, 0.08);
+}
+
 .clickable-card {
   cursor: pointer;
 
@@ -3686,57 +4063,101 @@ padding: 24px 32px;
 /* Admin date-range filter toolbar */
 
 .admin-filter-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
 
-  gap: 8px 16px;
+  gap: 12px 18px;
 
   margin-top: 12px;
 
-  padding: 10px 14px;
+  padding: 14px 16px;
 
-  border: 1px solid #e2e8f0;
+  container-name: adminFilter;
 
-  border-radius: 14px;
+  container-type: inline-size;
 
-  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #eceaf4;
 
-  box-shadow: 0 4px 14px rgba(69, 61, 137, 0.035);
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  box-shadow: 0 8px 24px rgba(69, 61, 137, 0.08);
 }
 
 .admin-filter-panel .toolbar-header {
-  flex: 0 0 auto;
-
   align-items: baseline;
+  min-width: 0;
 }
 
 .admin-filter-panel .toolbar-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
 
-  gap: 8px;
+  gap: 10px;
 
-  flex: 1 1 300px;
+  min-width: 0;
 
   margin-top: 0;
 }
 
 .admin-filter-panel .filter-field {
-  flex: 0 1 148px;
+  gap: 6px;
+
+  min-width: 0;
 }
 
 .admin-filter-panel .toolbar-actions {
-  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 8px;
+
+  min-width: 0;
 
   margin-top: 0;
 }
 
+.admin-filter-panel .filter-field input,
+.admin-filter-panel .filter-field select,
+.admin-filter-panel .toolbar-actions button {
+  height: 32px;
+
+  box-sizing: border-box;
+}
+
+@container adminFilter (max-width: 999px) {
+  .admin-filter-panel .toolbar-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container adminFilter (max-width: 639px) {
+  .admin-filter-panel .toolbar-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container adminFilter (max-width: 419px) {
+  .admin-filter-panel .toolbar-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-filter-panel .toolbar-actions {
+    width: 100%;
+  }
+
+  .admin-filter-panel .toolbar-actions button {
+    flex: 1 1 0;
+  }
+}
+
 .admin-filter-panel .filter-error {
-  flex: 1 0 100%;
+  grid-column: 1 / -1;
 
   margin: 0;
 }
@@ -3807,7 +4228,8 @@ padding: 24px 32px;
   text-transform: uppercase;
 }
 
-.filter-field input {
+.filter-field input,
+.filter-field select {
   width: 100%;
   min-width: 0;
   padding: 6px 8px;
@@ -3822,7 +4244,8 @@ padding: 24px 32px;
   font-size: 12px;
 }
 
-.filter-field input:disabled {
+.filter-field input:disabled,
+.filter-field select:disabled {
   opacity: 0.65;
 }
 
@@ -5484,26 +5907,8 @@ padding: 24px 32px;
   }
 
   .admin-filter-panel {
-    padding: 10px 12px;
+    padding: 12px;
     margin-top: 10px;
-  }
-
-  .admin-filter-panel .toolbar-fields {
-    justify-content: flex-start;
-
-    flex: 1 1 100%;
-  }
-
-  .admin-filter-panel .filter-field {
-    flex: 1 1 120px;
-  }
-
-  .admin-filter-panel .toolbar-actions {
-    margin-top: 0;
-  }
-
-  .toolbar-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .stat-footer {
@@ -5683,18 +6088,6 @@ padding: 24px 32px;
 
   .admin-filter-panel {
     padding: 10px;
-  }
-
-  .admin-filter-panel .toolbar-actions {
-    width: 100%;
-  }
-
-  .admin-filter-panel .toolbar-actions button {
-    min-height: 40px;
-  }
-
-  .toolbar-fields {
-    grid-template-columns: 1fr;
   }
 
 }

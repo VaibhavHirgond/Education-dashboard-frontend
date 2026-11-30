@@ -26,6 +26,52 @@
     </span>
     <span class="chat-header-actions">
       <span class="chat-action-group">
+        <span v-if="hasMeetingActions" class="chat-call">
+          <button
+            type="button"
+            class="round-icon-btn chat-call-desktop"
+            v-if="showVideoAction"
+            aria-label="Video meeting"
+            title="Video meeting"
+            v-on:click="runVideoAction"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </button>
+          <button
+            type="button"
+            class="round-icon-btn chat-call-desktop"
+            v-if="canStartMeeting"
+            aria-label="Audio meeting"
+            title="Audio meeting"
+            v-on:click="runAudioAction"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.5 4.5l3 4-1.8 2.2c.9 1.9 2.7 3.7 4.6 4.6l2.2-1.8 4 3-1 3.2c-.3.9-1.2 1.4-2.1 1.2C9.7 20 4 14.3 3.3 7.6c-.2-.9.3-1.8 1.2-2.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </button>
+          <button
+            type="button"
+            class="round-icon-btn chat-call-desktop"
+            v-if="canOpenMeetings"
+            aria-label="Meetings"
+            title="Meetings"
+            v-on:click="runMeetingsAction"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <span ref="callMenu" class="chat-call-compact">
+            <button
+              type="button"
+              class="chat-call-compact-btn"
+              v-bind:aria-expanded="callMenuOpen ? 'true' : 'false'"
+              aria-label="Call options"
+              v-on:click="toggleCallMenu"
+            >Call</button>
+            <span v-if="callMenuOpen" class="chat-call-menu" role="menu">
+              <button v-if="showVideoAction" type="button" role="menuitem" v-on:click="runVideoAction">Video meeting</button>
+              <button v-if="canStartMeeting" type="button" role="menuitem" v-on:click="runAudioAction">Audio meeting</button>
+              <button v-if="showMeetingsAction" type="button" role="menuitem" v-on:click="runMeetingsAction">Meetings</button>
+            </span>
+          </span>
+        </span>
         <button type="button" class="round-icon-btn" v-bind:class="searchOpen ? 'round-icon-btn-active' : ''" aria-label="Search in chat" title="Search in chat" v-on:click="$emit('toggle-search')">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </button>
@@ -119,6 +165,18 @@ export default {
       type: Boolean,
       default: true
     },
+    canStartMeeting: {
+      type: Boolean,
+      default: false
+    },
+    canJoinMeeting: {
+      type: Boolean,
+      default: false
+    },
+    canOpenMeetings: {
+      type: Boolean,
+      default: false
+    },
     moreOpen: {
       type: Boolean,
       default: false
@@ -140,7 +198,34 @@ export default {
       default: 0
     }
   },
+  data() {
+    return {
+      callMenuOpen: false,
+      callClickHandler: null
+    }
+  },
+  mounted() {
+    var self = this
+    this.callClickHandler = function(event) {
+      self.onDocumentClick(event)
+    }
+    document.addEventListener('click', this.callClickHandler)
+  },
+  beforeUnmount() {
+    if (this.callClickHandler) {
+      document.removeEventListener('click', this.callClickHandler)
+    }
+  },
   computed: {
+    showVideoAction: function() {
+      return Boolean(this.canStartMeeting || this.canJoinMeeting)
+    },
+    showMeetingsAction: function() {
+      return Boolean(this.canOpenMeetings || this.canJoinMeeting || this.canStartMeeting)
+    },
+    hasMeetingActions: function() {
+      return Boolean(this.showVideoAction || this.canStartMeeting || this.showMeetingsAction)
+    },
     typeKey: function() {
       var value = String(this.groupType || '').toLowerCase()
       if (value === 'staff') {
@@ -190,6 +275,33 @@ export default {
     }
   },
   methods: {
+    toggleCallMenu() {
+      this.callMenuOpen = !this.callMenuOpen
+    },
+    onDocumentClick(event) {
+      if (!this.callMenuOpen || !this.$refs.callMenu) {
+        return
+      }
+      if (!this.$refs.callMenu.contains(event && event.target)) {
+        this.callMenuOpen = false
+      }
+    },
+    runVideoAction() {
+      this.callMenuOpen = false
+      if (this.canStartMeeting) {
+        this.$emit('start-video')
+        return
+      }
+      this.$emit('open-meetings')
+    },
+    runAudioAction() {
+      this.callMenuOpen = false
+      this.$emit('start-audio')
+    },
+    runMeetingsAction() {
+      this.callMenuOpen = false
+      this.$emit('open-meetings')
+    },
     memberInitials: function(value) {
       var parts = String(value || '').trim().split(/\s+/)
       var first = parts.length > 0 && parts[0] ? parts[0].charAt(0) : ''
@@ -380,9 +492,66 @@ export default {
 .chat-search-btn:focus-visible,
 .chat-search-input:focus-visible,
 .chat-more-item:focus-visible,
+.chat-call-compact-btn:focus-visible,
 .back-btn:focus-visible {
   outline: 2px solid #7c6ee6;
   outline-offset: 2px;
+}
+.chat-call {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.chat-call-compact {
+  position: relative;
+  display: none;
+  align-items: center;
+}
+.chat-call-compact-btn {
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #453d89;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.chat-call-menu {
+  position: absolute;
+  z-index: 22;
+  top: 44px;
+  left: 0;
+  min-width: 150px;
+  box-sizing: border-box;
+  padding: 5px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(69, 61, 137, 0.14);
+}
+.chat-call-menu button {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-call-menu button:hover,
+.chat-call-menu button:focus-visible {
+  background: #f8f6ff;
+  color: #453d89;
 }
 .chat-more {
   position: relative;
@@ -533,6 +702,18 @@ export default {
     border-radius: 14px;
     background: #ffffff;
     box-shadow: 0 8px 20px rgba(69, 61, 137, 0.14);
+  }
+}
+@media (max-width: 480px) {
+  .chat-call-desktop {
+    display: none;
+  }
+  .chat-call-compact {
+    display: inline-flex;
+  }
+  .chat-call-compact-btn {
+    min-height: 40px;
+    padding: 0 9px;
   }
 }
 @media (max-width: 360px) {
