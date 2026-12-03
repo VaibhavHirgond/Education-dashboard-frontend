@@ -157,7 +157,7 @@ export default {
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 .admin-header {
   flex: 0 0 auto;
@@ -201,6 +201,10 @@ export default {
   font-size: 12px;
   line-height: 1.4;
 }
+html[data-theme="dark"] .admin-note {
+  background: var(--qb-surface-muted, #2a2636);
+  color: var(--qb-muted, #b8b4c8);
+}
 .admin-section-title {
   margin: 12px 0 8px 0;
   color: #6a628c;
@@ -217,7 +221,7 @@ export default {
   padding: 8px 10px;
   margin-bottom: 8px;
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 4px 14px rgba(69, 61, 137, 0.08);
 }
 .admin-shield {
@@ -228,7 +232,7 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f1ecff;
+  background: var(--qb-surface-soft, #f1ecff);
   color: #6b5bd6;
 }
 .admin-copy {
@@ -250,13 +254,13 @@ export default {
   flex: 1 1 auto;
 }
 .admin-source {
-  color: #8a83aa;
+  color: var(--qb-muted, #8a83aa);
   font-size: 11px;
 }
 .admin-empty,
 .admin-error {
   padding: 8px 2px;
-  color: #8a83aa;
+  color: var(--qb-muted, #8a83aa);
   font-size: 12px;
 }
 .admin-error {
@@ -274,7 +278,7 @@ export default {
   cursor: pointer;
 }
 .admin-change-remove {
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   color: #6b5bd6;
 }
 .admin-change-btn:disabled {

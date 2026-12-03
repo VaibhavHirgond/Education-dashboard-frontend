@@ -42,9 +42,9 @@ export default {
   width: min(250px, calc(100vw - 32px));
   box-sizing: border-box;
   padding: 6px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
 }
 .attachment-item {
@@ -57,14 +57,14 @@ export default {
   border: none;
   border-radius: 9px;
   background: transparent;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 12px;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
 .attachment-item:hover {
-  background: #f1f3f9;
+  background: var(--qb-surface-muted, #f1f3f9);
 }
 .attachment-icon {
   width: 30px;
@@ -90,5 +90,17 @@ export default {
 .icon-audio {
   color: #ea580c;
   background: #fff0e6;
+}
+html[data-theme="dark"] .icon-document {
+  background: rgba(37, 99, 235, 0.14);
+}
+html[data-theme="dark"] .icon-photo {
+  background: rgba(192, 38, 211, 0.14);
+}
+html[data-theme="dark"] .icon-camera {
+  background: rgba(5, 150, 105, 0.14);
+}
+html[data-theme="dark"] .icon-audio {
+  background: rgba(234, 88, 12, 0.14);
 }
 </style>

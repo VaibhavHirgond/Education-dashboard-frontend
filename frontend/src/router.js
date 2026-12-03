@@ -6,249 +6,95 @@ import {
 import { getContext, portalMode } from '@/lib/context'
 
 const routes = [
-  // =========================================================
-  // AUTHENTICATION
-  // =========================================================
-
-  // {
-  //   path: '/login',
-  //   name: 'Login',
-  //   component: () => import('@/pages/Login.vue'),
-  //   meta: {
-  //     guestOnly: true,
-  //   },
-  // },
-
-  // {
-  //   path: '/signup',
-  //   name: 'Signup',
-  //   component: () => import('@/pages/Signup.vue'),
-  //   meta: {
-  //     guestOnly: true,
-  //   },
-  // },
-
-  // {
-  //   path: '/forgot-password',
-  //   name: 'ForgotPassword',
-  //   component: () => import('@/pages/ForgotPassword.vue'),
-  //   meta: {
-  //     guestOnly: true,
-  //   },
-  // },
-
-  // =========================================================
-  // MAIN APPLICATION
-  // =========================================================
-
   {
     path: '/',
-    name: 'Home',
-    component: () => import('@/pages/Home.vue'),
-    meta: {
-      requiresAuth: true,
-    },
-  },
-
-  {
-    path: '/students',
-    name: 'Students',
-    component: () => import('@/pages/Students.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff', 'instructor'],
-    },
-  },
-
-  {
-    path: '/fees',
-    name: 'Fees',
-    component: () => import('@/pages/Fees.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff', 'student'],
-    },
-  },
-
-  {
-    path: '/notifications',
-    name: 'Notifications',
-    component: () => import('@/pages/Notifications.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff', 'instructor'],
-    },
-  },
-
-  {
-    path: '/messages',
-    name: 'Messages',
-    component: () => import('@/pages/Messages.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff', 'instructor', 'student'],
-    },
-  },
-
-  {
-    path: '/student-notifications',
-    name: 'StudentNotifications',
-    component: () => import('@/pages/StudentNotifications.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['student'],
-    },
-  },
-
-  {
-    path: '/attendance',
-    name: 'Attendance',
-    component: () => import('@/pages/Attendance.vue'),
-    meta: {
-      requiresAuth: true,
-    },
-  },
-
-  {
-    path: '/courses',
-    name: 'Courses',
-    component: () => import('@/pages/Courses.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff', 'instructor'],
-    },
-  },
-
-  {
-    path: '/timetable',
-    name: 'Timetable',
-    component: () => import('@/pages/Timetable.vue'),
-    meta: {
-      requiresAuth: true,
-    },
-  },
-
-  {
-    path: '/grades',
-    name: 'Grades',
-    component: () => import('@/pages/Grades.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['student'],
-    },
-  },
-
-  {
-    path: '/assessments',
-    name: 'Assessments',
-    component: () => import('@/pages/Assessments.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff', 'instructor'],
-    },
-  },
-
-  {
-    path: '/instructor',
-    name: 'InstructorDashboard',
-    component: () => import('@/pages/InstructorDashboard.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['instructor'],
-    },
-  },
-
-  {
-    path: '/instructors',
-    name: 'Instructors',
-    component: () => import('@/pages/Instructors.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff'],
-    },
-  },
-
-  // {
-  //   path: '/student-groups',
-  //   name: 'StudentGroups',
-  //   component: () => import('@/pages/StudentGroups.vue'),
-  //   meta: {
-  //     requiresAuth: true,
-  //     allowed: ['staff', 'instructor'],
-  //   },
-  // },
-
-  // =========================================================
-  // ADMISSIONS (staff only)
-  // =========================================================
-
-  {
-    path: '/admissions',
-    name: 'Admissions',
-    component: () => import('@/pages/StudentApplicants.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff'],
-    },
-  },
-
-  {
-    path: '/admissions/new',
-    name: 'NewStudentApplicant',
-    component: () => import('@/pages/StudentApplicantForm.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff'],
-    },
-  },
-
-  {
-    path: '/admissions/:name',
-    name: 'EditStudentApplicant',
-    component: () => import('@/pages/StudentApplicantForm.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff'],
-    },
-  },
-
-  {
-    path: '/admission-cycles',
-    name: 'AdmissionCycles',
-    component: () => import('@/pages/StudentAdmissions.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff'],
-    },
-  },
-
-  {
-    path: '/admission-cycles/new',
-    name: 'NewAdmissionCycle',
-    component: () => import('@/pages/StudentAdmissionForm.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff'],
-    },
-  },
-
-  {
-    path: '/admission-cycles/:name',
-    name: 'EditAdmissionCycle',
-    component: () => import('@/pages/StudentAdmissionForm.vue'),
-    meta: {
-      requiresAuth: true,
-      allowed: ['staff'],
-    },
-  },
-
-  // =========================================================
-  // FALLBACK
-  // =========================================================
-
-  {
-    path: '/:pathMatch(.*)*',
-    redirect: '/',
+    component: () => import('@/components/PortalShell.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('@/pages/Home.vue'),
+        meta: {
+          requiresAuth: true,
+        },
+      },
+      {
+        path: 'students',
+        name: 'Students',
+        component: () => import('@/pages/Students.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['instructor'],
+        },
+      },
+      {
+        path: 'fees',
+        name: 'Fees',
+        component: () => import('@/pages/Fees.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['student'],
+        },
+      },
+      {
+        path: 'attendance',
+        name: 'Attendance',
+        component: () => import('@/pages/Attendance.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['student', 'instructor'],
+        },
+      },
+      {
+        path: 'timetable',
+        name: 'Timetable',
+        component: () => import('@/pages/Timetable.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['student', 'instructor'],
+        },
+      },
+      {
+        path: 'messages',
+        name: 'Messages',
+        component: () => import('@/pages/Messages.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['staff', 'instructor', 'student'],
+        },
+      },
+      {
+        path: 'student-notifications',
+        name: 'StudentNotifications',
+        component: () => import('@/pages/StudentNotifications.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['student'],
+        },
+      },
+      {
+        path: 'grades',
+        name: 'Grades',
+        component: () => import('@/pages/Grades.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['student'],
+        },
+      },
+      {
+        path: 'instructor',
+        name: 'InstructorDashboard',
+        component: () => import('@/pages/InstructorDashboard.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['instructor'],
+        },
+      },
+      {
+        path: ':pathMatch(.*)*',
+        redirect: '/',
+      },
+    ],
   },
 ]
 

@@ -44,16 +44,16 @@ export default {
   box-sizing: border-box;
   margin-bottom: 6px;
   padding: 6px 8px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 .preview-thumb {
   width: 36px;
   height: 36px;
   object-fit: cover;
   border-radius: 7px;
-  background: #f1f3f9;
+  background: var(--qb-surface-muted, #f1f3f9);
 }
 .preview-icon {
   width: 36px;
@@ -63,8 +63,8 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  color: #7c6ee6;
-  background: #f1f3f9;
+  color: var(--qb-brand-violet, #7c6ee6);
+  background: var(--qb-surface-muted, #f1f3f9);
 }
 .preview-info {
   flex: 1 1 auto;
@@ -75,14 +75,14 @@ export default {
 .preview-name {
   font-size: 11px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .preview-size {
   font-size: 10px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 }
 .preview-remove {
   flex: 0 0 auto;
@@ -91,7 +91,7 @@ export default {
   border: none;
   border-radius: 7px;
   color: #b42318;
-  background: #fff1f0;
+  background: var(--qb-danger-soft, #fff1f0);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;

@@ -50,9 +50,9 @@ export default {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   overflow: hidden;
 }
 .viewer-head {
@@ -90,6 +90,6 @@ export default {
   min-height: 0;
   width: 100%;
   object-fit: contain;
-  background: #f1f5f9;
+  background: var(--qb-surface-muted, #f1f5f9);
 }
 </style>

@@ -31,12 +31,12 @@
         </label>
       </div>
       <div v-if="errorText" class="send-rule-error">{{ errorText }}</div>
-    </div>
-    <div class="send-rule-actions">
-      <button type="button" class="send-rule-cancel" v-on:click="$emit('back')">Cancel</button>
-      <button type="button" class="send-rule-save" v-bind:disabled="saving" v-on:click="save">
-        {{ saving ? 'Saving...' : 'Save' }}
-      </button>
+      <div class="send-rule-actions">
+        <button type="button" class="send-rule-cancel" v-on:click="$emit('back')">Cancel</button>
+        <button type="button" class="send-rule-save" v-bind:disabled="saving" v-on:click="save">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -223,7 +223,7 @@ export default {
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 .send-rules-header {
   flex: 0 0 auto;
@@ -258,6 +258,18 @@ export default {
   min-height: 0;
   overflow-y: auto;
   padding: 12px 14px calc(18px + env(safe-area-inset-bottom)) 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qb-scrollbar-thumb, #c9bbd6) var(--qb-scrollbar-track, #f8f5fa);
+}
+.send-rules-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.send-rules-scroll::-webkit-scrollbar-track {
+  background: var(--qb-scrollbar-track, #f8f5fa);
+}
+.send-rules-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--qb-scrollbar-thumb, #c9bbd6);
 }
 .send-rule-option {
   display: flex;
@@ -268,7 +280,7 @@ export default {
   box-sizing: border-box;
   border: 1px solid #eee9f8;
   border-radius: 14px;
-  background: #fcfbff;
+  background: var(--qb-surface-soft, #fcfbff);
   box-shadow: 0 5px 14px rgba(69, 61, 137, 0.06);
   cursor: pointer;
 }
@@ -285,12 +297,12 @@ export default {
   min-width: 0;
 }
 .send-rule-name {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 12px;
   font-weight: 800;
 }
 .send-rule-helper {
-  color: #7b718f;
+  color: var(--qb-muted, #7b718f);
   font-size: 10px;
   line-height: 1.45;
 }
@@ -299,12 +311,12 @@ export default {
   padding: 12px;
   border: 1px solid #eee9f8;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 5px 14px rgba(69, 61, 137, 0.06);
 }
 .send-rule-picker-title {
   margin-bottom: 8px;
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
   font-size: 11px;
   font-weight: 800;
 }
@@ -315,15 +327,15 @@ export default {
   padding: 7px 10px;
   border: 1px solid #e7e0f6;
   border-radius: 10px;
-  background: #faf8ff;
-  color: #1f2937;
+  background: var(--qb-surface-soft, #faf8ff);
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
   outline: none;
 }
 .send-rule-search:focus {
   border-color: #7c6ee6;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 .send-rule-member {
   display: flex;
@@ -332,7 +344,7 @@ export default {
   min-height: 40px;
   padding: 7px 2px;
   border-bottom: 1px solid #f5f2fb;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 11px;
 }
 .send-rule-member:last-child {
@@ -349,33 +361,30 @@ export default {
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #f1ecff;
-  color: #453d89;
+  background: var(--qb-surface-soft, #f1ecff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 9px;
   font-weight: 800;
 }
 .send-rule-empty {
   padding: 14px 2px;
-  color: #7b718f;
+  color: var(--qb-muted, #7b718f);
   font-size: 11px;
 }
 .send-rule-error {
   margin-top: 10px;
   padding: 9px 10px;
   border-radius: 10px;
-  background: #fff1f0;
+  background: var(--qb-danger-soft, #fff1f0);
   color: #b42318;
   font-size: 11px;
 }
 .send-rule-actions {
-  flex: 0 0 auto;
+  margin-top: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px calc(14px + env(safe-area-inset-bottom)) 14px;
-  box-sizing: border-box;
-  border-top: 1px solid #f1edf9;
-  background: #ffffff;
+  padding: 10px 0;
 }
 .send-rule-cancel,
 .send-rule-save {
@@ -389,8 +398,8 @@ export default {
 }
 .send-rule-cancel {
   border: 1px solid #e7e0f6;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
 }
 .send-rule-save {
   border: none;
@@ -413,10 +422,6 @@ export default {
   .send-rules-scroll {
     padding-left: 10px;
     padding-right: 10px;
-  }
-  .send-rule-actions {
-    padding-left: 10px;
-    padding-right: calc(64px + env(safe-area-inset-right));
   }
 }
 </style>

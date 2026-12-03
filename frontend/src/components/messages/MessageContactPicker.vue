@@ -67,9 +67,9 @@ export default {
   box-sizing: border-box;
   max-height: 300px;
   padding: 10px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
   overflow: hidden;
 }
@@ -79,24 +79,24 @@ export default {
   justify-content: space-between;
 }
 .contact-title {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 12px;
   font-weight: 800;
 }
 .contact-close {
   width: 24px;
   height: 24px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 7px;
-  color: #64748b;
-  background: #f1f3f9;
+  color: var(--qb-muted, #64748b);
+  background: var(--qb-surface-muted, #f1f3f9);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
 .contact-note {
   margin: 6px 0 8px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 10px;
 }
 .contact-list {
@@ -111,13 +111,13 @@ export default {
   gap: 8px;
   padding: 7px 5px;
   border: none;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--qb-border, #e2e8f0);
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 .contact-row:hover {
-  background: #f1f3f9;
+  background: var(--qb-surface-muted, #f1f3f9);
 }
 .contact-avatar {
   width: 30px;
@@ -139,7 +139,7 @@ export default {
   flex-direction: column;
 }
 .contact-name {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -147,7 +147,7 @@ export default {
   text-overflow: ellipsis;
 }
 .contact-role {
-  color: #7c6ee6;
+  color: var(--qb-brand-violet, #7c6ee6);
   font-size: 10px;
   font-weight: 700;
 }

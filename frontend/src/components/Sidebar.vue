@@ -1,5 +1,8 @@
 <template>
   <div class="sidebar-root">
+    <PortalThemeToggle
+      class="sidebar-theme-toggle"
+    />
     <aside class="desktop-sidebar">
       <div class="sidebar-inner">
         <div class="brand">
@@ -60,24 +63,15 @@
       </div>
     </aside>
 
-    <header class="mobile-topbar">
-      <div class="mobile-brand">
-        <div class="brand-mark">E</div>
-        <div class="brand-text">
-          <strong>Education</strong>
-          <span>Management System</span>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        class="mobile-menu-button"
-        aria-label="Open navigation"
-        @click="openMobileMenu"
-      >
-        ☰
-      </button>
-    </header>
+    <button
+      type="button"
+      class="floating-menu-button"
+      :aria-expanded="mobileMenuOpen"
+      :aria-label="mobileMenuOpen ? 'Close navigation' : 'Open navigation'"
+      @click="toggleMobileMenu"
+    >
+      <span class="floating-menu-icon">{{ mobileMenuOpen ? '×' : '☰' }}</span>
+    </button>
 
     <div v-if="mobileMenuOpen" class="mobile-navigation-layer">
       <button
@@ -140,6 +134,8 @@
           </template>
         </nav>
 
+        <PortalThemeToggle class="drawer-theme-toggle" />
+
         <button
           type="button"
           class="sidebar-logout"
@@ -162,34 +158,14 @@
 import { clearContext, getContext, portalMode } from '@/lib/context'
 import { clearCsrfToken } from '@/lib/csrf'
 import { apiGet } from '@/lib/api'
+import PortalThemeToggle from '@/components/PortalThemeToggle.vue'
 
 var STAFF_NAV = [
   {
     label: 'MAIN MENU',
     items: [
       { to: '/', icon: '⌂', text: 'Dashboard' },
-    ],
-  },
-  {
-    label: 'ADMISSIONS',
-    items: [
-      { to: '/admissions', icon: '✎', text: 'Student Applicants' },
-      { to: '/admission-cycles', icon: '▤', text: 'Student Admissions' },
-    ],
-  },
-  {
-    label: 'ACADEMICS',
-    items: [
-      { to: '/students', icon: '♙', text: 'Students' },
-      { to: '/fees', icon: '₹', text: 'Fees & Payments' },
-      { to: '/attendance', icon: '✓', text: 'Attendance' },
-      { to: '/notifications', icon: '◉', text: 'Notifications' },
       { to: '/messages', icon: '✉', text: 'Messages' },
-      { to: '/courses', icon: '▣', text: 'Courses' },
-      { to: '/timetable', icon: '◷', text: 'Timetable' },
-      { to: '/assessments', icon: '◆', text: 'Assessments' },
-      { to: '/instructors', icon: '♟', text: 'Instructors' },
-      { to: '/student-groups', icon: '◎', text: 'Student Groups' },
     ],
   },
 ]
@@ -224,6 +200,9 @@ var INSTRUCTOR_NAV = [
 
 export default {
   name: 'Sidebar',
+  components: {
+    PortalThemeToggle,
+  },
 
   data() {
     return {
@@ -319,6 +298,14 @@ export default {
       document.body.classList.remove('sidebar-mobile-open')
     },
 
+    toggleMobileMenu() {
+      if (this.mobileMenuOpen) {
+        this.closeMobileMenu()
+      } else {
+        this.openMobileMenu()
+      }
+    },
+
     logout() {
       if (this.loggingOut) return
 
@@ -382,6 +369,36 @@ export default {
   overflow-x: hidden;
 }
 
+.desktop-sidebar .sidebar-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.desktop-sidebar .navigation {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.desktop-sidebar .sidebar-logout {
+  flex: 0 0 auto;
+  margin: 16px 0 8px;
+}
+
+.sidebar-theme-toggle {
+  position: fixed;
+  z-index: 1001;
+  left: 17px;
+  bottom: 80px;
+}
+
+.drawer-theme-toggle {
+  margin: 12px 0;
+  align-self: flex-start;
+}
+
 .brand,
 .mobile-brand,
 .drawer-header {
@@ -396,9 +413,9 @@ export default {
 }
 
 .brand-mark{
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -417,7 +434,7 @@ export default {
 .brand-text strong{
   display: block;
   color: #f8fafc;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -434,7 +451,7 @@ export default {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .navigation-label{
@@ -455,13 +472,13 @@ export default {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 39px;
+  min-height: 40px;
   box-sizing: border-box;
   padding: 10px 13px;
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.82);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   transition: color 0.2s ease, background 0.2s ease;
@@ -472,8 +489,8 @@ export default {
   margin-left: auto;
   padding: 2px 6px;
   border-radius: 999px;
-  color: #453d89;
-  background: #ffffff;
+  color: var(--qb-primary-text, #453d89);
+  background: var(--qb-surface, #ffffff);
   font-size: 10px;
   font-weight: 800;
   line-height: 1.3;
@@ -519,7 +536,7 @@ export default {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 42px;
+  min-height: 40px;
   margin: 16px 0 8px;
   border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 10px;
@@ -591,7 +608,7 @@ export default {
 .sidebar-status small{
   display: block;
   margin-top: 3px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 8px;
 }
 
@@ -599,12 +616,38 @@ export default {
   display: flex;
   justify-content: space-between;
   padding: 15px 5px 0;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 8px;
 }
 
-.mobile-topbar {
+.floating-menu-button {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  z-index: 1500;
   display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 0;
+  background: var(--qb-brand-gradient);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(34, 30, 69, 0.25);
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.floating-menu-button .floating-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mobile-navigation-layer {
@@ -679,85 +722,37 @@ export default {
   margin-top: auto;
 }
 
-@media (max-width: 900px){
+@media (max-width: 1024px){
   .desktop-sidebar {
     display: none;
   }
 
-  .mobile-topbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 64px;
-    z-index: 9998;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px;
-    box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.96);
-    border-bottom: 1px solid #e2e8f0;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
-    backdrop-filter: blur(12px);
+  .sidebar-theme-toggle {
+    display: none;
   }
 
-  
-.mobile-topbar .brand-mark {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
-    border-radius: 10px;
-    font-size: 14px;
+  .floating-menu-button {
+    display: inline-flex;
   }
 
-  .mobile-topbar .brand-text strong {
-    color: #1E1B33;
-    font-size: 12px;
+  body.messages-chat-open .floating-menu-button {
+    display: none !important;
   }
 
-  .mobile-topbar .brand-text span {
-    color: #64748b;
-    font-size: 8px;
-  }
-
-  .mobile-menu-button {
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #dbe3ee;
-    border-radius: 10px;
-    color: #1E1B33;
-    background: #fff;
-    cursor: pointer;
-    font-size: 20px;
-    line-height: 1;
-  }  .mobile-drawer .navigation-active::before {
+  .mobile-drawer .navigation-active::before {
     left: -17px;
   }
 }
 
 @media (max-width: 480px) {
-  .mobile-topbar {
-    height: 60px;
-    padding: 9px 12px;
-  }
-
-  .mobile-menu-button {
-    width: 36px;
-    height: 36px;
-  }
-
   .mobile-drawer {
     width: min(290px, 88vw);
   }
 }
 
-@media (min-width: 901px) {
+@media (min-width: 1025px) {
   .mobile-navigation-layer,
-  .mobile-topbar {
+  .floating-menu-button {
     display: none !important;
   }
 }

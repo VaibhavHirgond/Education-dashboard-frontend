@@ -437,14 +437,14 @@ function getLoginErrorMessage(error) {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: #f4f7fb;
+  background: var(--qb-surface-soft, #f4f7fb);
   font-family:
     Inter,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 }
 
 /* =========================================================
@@ -506,7 +506,7 @@ function getLoginErrorMessage(error) {
 
   overflow: hidden;
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 
   border: 1px solid #e3eaf3;
   border-radius: 28px;
@@ -672,7 +672,7 @@ function getLoginErrorMessage(error) {
 
   padding: 60px 64px;
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 
 .login-card {
@@ -706,7 +706,7 @@ function getLoginErrorMessage(error) {
 .form-header h2{
   margin: 0 0 10px;
 
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 
   font-size: 38px;
   line-height: 1.15;
@@ -716,7 +716,7 @@ function getLoginErrorMessage(error) {
 .form-header p{
   margin: 0;
 
-  color: #75849b;
+  color: var(--qb-muted, #75849b);
 
   font-size: 14px;
   line-height: 1.6;
@@ -829,7 +829,7 @@ function getLoginErrorMessage(error) {
 
   transform: translateY(-50%);
 
-  color: #8090a7;
+  color: var(--qb-muted, #8090a7);
 
   font-size: 15px;
   font-weight: 700;
@@ -848,7 +848,7 @@ function getLoginErrorMessage(error) {
 
   outline: none;
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 
   color: #152643;
 
@@ -861,7 +861,7 @@ function getLoginErrorMessage(error) {
 }
 
 .input-wrapper input::placeholder {
-  color: #a0adbd;
+  color: var(--qb-muted, #a0adbd);
 }
 
 .input-wrapper input:focus {
@@ -916,7 +916,7 @@ function getLoginErrorMessage(error) {
 
   cursor: pointer;
 
-  color: #64748a;
+  color: var(--qb-muted, #64748a);
 
   font-size: 12px;
 }
@@ -938,9 +938,9 @@ function getLoginErrorMessage(error) {
   border: 1px solid #cbd6e4;
   border-radius: 5px;
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 
-  transition: all 0.15s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .remember-row input:checked + .custom-checkbox {
@@ -1055,7 +1055,7 @@ function getLoginErrorMessage(error) {
 
   margin-top: 28px;
 
-  color: #7a899e;
+  color: var(--qb-muted, #7a899e);
 
   font-size: 13px;
   text-align: center;
@@ -1085,7 +1085,7 @@ function getLoginErrorMessage(error) {
 
   margin-top: 30px;
 
-  color: #9aa6b6;
+  color: var(--qb-muted, #9aa6b6);
 
   font-size: 10px;
   text-align: center;
@@ -1164,7 +1164,7 @@ function getLoginErrorMessage(error) {
 
   .mobile-brand p {
     margin: 2px 0 0;
-    color: #8491a5;
+    color: var(--qb-muted, #8491a5);
     font-size: 10px;
   }}
 

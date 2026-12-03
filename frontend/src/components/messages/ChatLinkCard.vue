@@ -45,8 +45,12 @@ export default {
   border-radius: 14px;
   background: linear-gradient(180deg, #ffffff 0%, #fdfbff 100%);
   box-shadow: 0 3px 10px rgba(69, 61, 137, 0.07);
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   text-decoration: none;
+}
+html[data-theme="dark"] .chat-link-card {
+  background: var(--qb-surface-muted, #22212c);
+  color: var(--qb-text, #e8e4f0);
 }
 .msg-bubble-own .chat-link-card {
   border-color: rgba(255, 255, 255, 0.32);
@@ -62,7 +66,10 @@ export default {
   justify-content: center;
   border-radius: 10px;
   background: linear-gradient(135deg, #f3efff, #fbe7f4);
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
+}
+html[data-theme="dark"] .chat-link-icon {
+  background: rgba(255, 255, 255, 0.08);
 }
 .msg-bubble-own .chat-link-icon {
   background: rgba(255, 255, 255, 0.18);

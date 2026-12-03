@@ -6,10 +6,31 @@
   <link rel="icon" href="/assets/frontend_custom_app/frontend/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Student Portal</title>
-  <script type="module" crossorigin src="/assets/frontend_custom_app/frontend/assets/index.880ab8fc.js"></script>
-  <link rel="modulepreload" href="/assets/frontend_custom_app/frontend/assets/vendor.66df8545.js">
+  <script>
+    var appRoot = document.documentElement;
+    var currentPath = window.location.pathname;
+    var appMode = currentPath.indexOf('/student-portal') === 0 || currentPath === '/' ? 'portal' : 'desk';
+    appRoot.setAttribute('data-app-mode', appMode);
+    var initialTheme = 'light';
+    var parentRoot = window.parent && window.parent !== window ? window.parent.document.documentElement : null;
+    if (parentRoot) {
+      var parentTheme = parentRoot.getAttribute('data-theme');
+      var parentMode = parentRoot.getAttribute('data-theme-mode');
+      if (parentTheme === 'dark' || parentTheme === 'light') {
+        initialTheme = parentTheme;
+      } else if (parentMode === 'dark' || parentMode === 'light') {
+        initialTheme = parentMode;
+      }
+    } else {
+      initialTheme = window.localStorage.getItem('frontend_custom_app.theme') === 'dark' ? 'dark' : 'light';
+    }
+    appRoot.setAttribute('data-theme', initialTheme);
+    appRoot.setAttribute('data-theme-mode', initialTheme);
+  </script>
+  <script type="module" crossorigin src="/assets/frontend_custom_app/frontend/assets/index.8c29deff.js"></script>
+  <link rel="modulepreload" href="/assets/frontend_custom_app/frontend/assets/vendor.267d2925.js">
   <link rel="stylesheet" href="/assets/frontend_custom_app/frontend/assets/vendor.1f7d581e.css">
-  <link rel="stylesheet" href="/assets/frontend_custom_app/frontend/assets/index.7766e357.css">
+  <link rel="stylesheet" href="/assets/frontend_custom_app/frontend/assets/index.f4b4f557.css">
 </head>
 
 <body>

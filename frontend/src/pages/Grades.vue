@@ -1,10 +1,9 @@
 <template>
   <div class="app-shell">
-    <Sidebar />
 
     <main class="main-content">
       <!-- HEADER -->
-      <section class="page-header">
+      <section class="page-header page-top-safe">
         <div>
           <div class="breadcrumb">
             Education
@@ -103,7 +102,7 @@
                   >
                     <span class="assessment-dd-left">
                       <span class="assessment-dd-badge" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M12 20h9"></path>
                           <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
                         </svg>
@@ -245,13 +244,11 @@
 </template>
 
 <script>
-import Sidebar from '@/components/Sidebar.vue'
 
 export default {
   name: 'Grades',
 
   components: {
-    Sidebar,
   },
 
   data() {
@@ -503,15 +500,21 @@ export default {
 <style scoped>
 .app-shell {
   display: flex;
+  height: 100vh;
+  overflow: hidden;
   min-height: 100vh;
-  background: #f4f7fb;
+  background: var(--qb-surface-soft, #f4f7fb);
 }
 
 .main-content {
   flex: 1;
+  min-height: 0;
   margin-left: 255px;
   padding: 32px 34px 60px;
   box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 .page-header {
@@ -524,7 +527,7 @@ export default {
 
 .breadcrumb {
   margin: 0 0 6px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
 }
 
@@ -535,14 +538,14 @@ export default {
 
 .page-header h1 {
   margin: 0;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
   font-size: 26px;
   font-weight: 800;
 }
 
 .page-header p {
   margin: 8px 0 0;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
   max-width: 560px;
 }
@@ -557,10 +560,10 @@ export default {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 10px;
-  background: #fff;
-  color: #1E1B33;
+  background: var(--qb-surface, #fff);
+  color: var(--qb-text, #1E1B33);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -587,9 +590,9 @@ export default {
   gap: 14px;
   align-items: flex-start;
   padding: 18px 20px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--qb-danger-border, #fecaca);
   border-radius: 14px;
-  background: #fef2f2;
+  background: var(--qb-danger-soft, #fef2f2);
   color: #991b1b;
   margin-bottom: 22px;
 }
@@ -620,7 +623,7 @@ export default {
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -630,14 +633,14 @@ export default {
   flex-direction: column;
   gap: 6px;
   padding: 18px 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 14px;
-  background: #fff;
+  background: var(--qb-surface, #fff);
   box-shadow: 0 6px 20px rgba(69, 61, 137, 0.04);
 }
 
 .summary-label {
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -645,7 +648,7 @@ export default {
 }
 
 .summary-value {
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
   font-size: 26px;
   font-weight: 800;
 }
@@ -656,14 +659,14 @@ export default {
 }
 
 .summary-hint {
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
   font-size: 13px;
 }
 
 .panel {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 16px;
-  background: #fff;
+  background: var(--qb-surface, #fff);
   box-shadow: 0 8px 26px rgba(69, 61, 137, 0.05);
   overflow: hidden;
 }
@@ -674,7 +677,7 @@ export default {
   justify-content: space-between;
   gap: 16px;
   padding: 20px 22px;
-  border-bottom: 1px solid #eef2f7;
+  border-bottom: 1px solid var(--qb-border, #eef2f7);
 }
 
 .grade-actions {
@@ -693,7 +696,7 @@ export default {
 
 .assessment-dd-label {
   font-size: 13px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
 }
 
 .assessment-dd {
@@ -708,17 +711,17 @@ export default {
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--qb-border-strong, #cbd5e1);
   border-radius: 10px;
-  background: #fff;
-  color: #1E1B33;
+  background: var(--qb-surface, #fff);
+  color: var(--qb-text, #1E1B33);
   font-size: 13px;
   cursor: pointer;
   text-align: left;
 }
 
 .assessment-dd-btn:focus {
-  outline: 2px solid #453D89;
+  outline: 2px solid var(--qb-primary, #453D89);
   outline-offset: 2px;
 }
 
@@ -733,7 +736,7 @@ export default {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #F1EEFA;
+  background: var(--qb-surface-soft, #F1EEFA);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -754,7 +757,7 @@ export default {
 .assessment-dd-arrow {
   width: 18px;
   height: 18px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   flex-shrink: 0;
   transition: transform 0.2s ease;
 }
@@ -769,8 +772,8 @@ export default {
   left: 0;
   right: 0;
   z-index: 50;
-  background: #fff;
-  border: 1px solid #e2e8f0;
+  background: var(--qb-surface, #fff);
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(30, 27, 51, 0.12);
   max-height: 280px;
@@ -787,18 +790,18 @@ export default {
   border: none;
   background: transparent;
   border-radius: 8px;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
   font-size: 13px;
   cursor: pointer;
   text-align: left;
 }
 
 .assessment-dd-item:hover {
-  background: #f3f0ff;
+  background: var(--qb-surface-soft, #f3f0ff);
 }
 
 .assessment-dd-item.is-selected {
-  background: #ede9fe;
+  background: var(--qb-surface-soft, #f8f5fa);
   font-weight: 600;
 }
 
@@ -806,7 +809,7 @@ export default {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #453D89;
+  background: var(--qb-primary, #453D89);
   flex-shrink: 0;
 }
 
@@ -821,7 +824,7 @@ export default {
 .assessment-dd-check {
   width: 18px;
   height: 18px;
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
   flex-shrink: 0;
 }
 
@@ -848,7 +851,7 @@ export default {
 
 .download-hint {
   margin: 0 22px 16px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
 }
 
@@ -862,7 +865,7 @@ export default {
 .eyebrow {
   display: block;
   margin-bottom: 6px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -870,14 +873,14 @@ export default {
 
 .panel-header h2 {
   margin: 0;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
   font-size: 16px;
   font-weight: 800;
 }
 
 .panel-header p {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
 }
 
@@ -885,14 +888,14 @@ export default {
 .empty-state {
   padding: 40px 22px;
   text-align: center;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
 }
 
 .empty-state strong {
   display: block;
   margin-bottom: 6px;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
   font-size: 13px;
 }
 
@@ -922,13 +925,13 @@ export default {
 }
 
 .record-scroll::-webkit-scrollbar-thumb {
-  background: #c7cbe0;
+  background: var(--qb-surface-muted, #c7cbe0);
 
   border-radius: 999px;
 }
 
 .record-scroll::-webkit-scrollbar-thumb:hover {
-  background: #b0b5d2;
+  background: var(--qb-surface-muted, #b0b5d2);
 }
 
 /* Sticky header inside the scroll container. */
@@ -937,7 +940,7 @@ export default {
   top: 0;
   z-index: 1;
 
-  background: #f8fafc;
+  background: var(--qb-canvas, #f8fafc);
 }
 
 table {
@@ -947,20 +950,20 @@ table {
 
 th {
   padding: 12px 18px;
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--qb-canvas, #f8fafc);
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-align: left;
   white-space: nowrap;
-  border-bottom: 1px solid #eef2f7;
+  border-bottom: 1px solid var(--qb-border, #eef2f7);
 }
 
 td {
   padding: 14px 18px;
   border-bottom: 1px solid #f1f5f9;
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
   font-size: 13px;
   vertical-align: top;
 }
@@ -974,8 +977,8 @@ tr:last-child td {
   margin: 0 6px 4px 0;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--qb-surface-muted, #f1f5f9);
+  color: var(--qb-text-soft, #475569);
   font-size: 13px;
   font-weight: 600;
 }
@@ -1007,12 +1010,10 @@ tr:last-child td {
 }
 
 @media (max-width: 1100px) {
-  .summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
-@media (max-width: 900px) {
+
+@media (max-width: 768px) {
   .main-content {
     margin-left: 0;
     padding: 12px 16px 48px;
@@ -1042,12 +1043,9 @@ tr:last-child td {
     align-self: stretch;
   }
 
-  .summary-grid {
-    grid-template-columns: 1fr;
-  }
-
   .record-scroll {
     max-height: 300px;
   }
 }
+
 </style>

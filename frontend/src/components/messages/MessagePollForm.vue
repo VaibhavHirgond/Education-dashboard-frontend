@@ -84,10 +84,10 @@ export default {
   box-sizing: border-box;
   max-height: 360px;
   padding: 11px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 12px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
   overflow-y: auto;
 }
@@ -98,17 +98,17 @@ export default {
   margin-bottom: 9px;
 }
 .poll-title {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 12px;
   font-weight: 800;
 }
 .poll-close {
   width: 24px;
   height: 24px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 7px;
-  color: #64748b;
-  background: #f1f3f9;
+  color: var(--qb-muted, #64748b);
+  background: var(--qb-surface-muted, #f1f3f9);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -120,17 +120,17 @@ export default {
   height: 36px;
   margin-bottom: 6px;
   padding: 8px 9px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 8px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   font-size: 12px;
   font-family: inherit;
   outline: none;
 }
 .poll-question::placeholder,
 .poll-option::placeholder {
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 }
 .poll-question:focus,
 .poll-option:focus {
@@ -146,10 +146,10 @@ export default {
   width: 28px;
   height: 36px;
   margin-bottom: 6px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 7px;
   color: #b42318;
-  background: #fff1f0;
+  background: var(--qb-danger-soft, #fff1f0);
   cursor: pointer;
 }
 .poll-option-remove:disabled {
@@ -184,9 +184,9 @@ export default {
 }
 .poll-add,
 .poll-cancel {
-  border: 1px solid #d7deea;
-  background: #f1f3f9;
-  color: #475569;
+  border: 1px solid var(--qb-border-strong, #d7deea);
+  background: var(--qb-surface-muted, #f1f3f9);
+  color: var(--qb-text-soft, #475569);
 }
 .poll-create {
   border: none;

@@ -261,10 +261,10 @@ export default {
   display: flex;
   flex-direction: column;
   padding: 14px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 18px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   box-shadow: 0 18px 44px rgba(15, 23, 42, 0.15);
   overflow-y: auto;
 }
@@ -280,10 +280,10 @@ export default {
 .camera-close {
   width: 44px;
   height: 44px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 50%;
-  background: #f1f3f9;
-  color: #64748b;
+  background: var(--qb-surface-muted, #f1f3f9);
+  color: var(--qb-muted, #64748b);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -304,6 +304,10 @@ export default {
   background: #eef2f7;
   object-fit: cover;
 }
+html[data-theme="dark"] .camera-stage,
+html[data-theme="dark"] .camera-photo {
+  background: var(--qb-surface, #17151f);
+}
 .camera-video {
   opacity: 0;
 }
@@ -316,18 +320,21 @@ export default {
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 12px;
   text-align: center;
 }
 .camera-error {
   padding: 16px 10px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 10px;
   background: #f8f9ff;
 }
+html[data-theme="dark"] .camera-error {
+  background: var(--qb-surface-muted, #2a2636);
+}
 .camera-error-text {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -349,9 +356,9 @@ export default {
   cursor: pointer;
 }
 .camera-secondary {
-  border: 1px solid #d7deea;
-  background: #f1f3f9;
-  color: #475569;
+  border: 1px solid var(--qb-border-strong, #d7deea);
+  background: var(--qb-surface-muted, #f1f3f9);
+  color: var(--qb-text-soft, #475569);
 }
 .camera-primary {
   border: none;

@@ -3,6 +3,131 @@
 
 :root {
     color-scheme: light;
+    --qb-primary: #453d89;
+    --qb-primary-text: #453d89;
+    --qb-magenta-text: #b83c91;
+    --qb-primary-dark: #3a3375;
+    --qb-primary-light: #673ab7;
+    --qb-magenta: #b83c91;
+    --qb-magenta-light: #c8499a;
+    --qb-accent: #d85ba8;
+    --qb-brand-gradient: linear-gradient(105deg, #453d89, #c8499a);
+    --qb-background: #ffffff;
+    --qb-canvas: #f7f9fc;
+    --qb-surface: #ffffff;
+    --qb-surface-soft: #f8f5fa;
+    --qb-background-soft: #f8f5fa;
+    --qb-input: #f8f5fa;
+    --qb-border: #e7ddf0;
+    --qb-border-light: #f0eaf4;
+    --qb-text: #321247;
+    --qb-text-strong: #251032;
+    --qb-text-dark: #251032;
+    --qb-muted: #75657d;
+    --qb-text-muted: #75657d;
+    --qb-shadow: 0 10px 28px rgba(50, 61, 120, 0.08);
+    --qb-shadow-card: 0 18px 40px -20px rgba(59, 47, 110, 0.5);
+    --qb-shadow-hover: 0 26px 50px -20px rgba(59, 47, 110, 0.6);
+    --qb-radius: 18px;
+    --qb-scrollbar-thumb: #c9bbd6;
+    --qb-scrollbar-track: #f8f5fa;
+    --qb-on-brand: #ffffff;
+    --qb-selection-bg: rgba(69, 61, 137, 0.18);
+    --qb-selection-text: #251032;
+    --qb-focus-ring: 0 0 0 3px rgba(124, 110, 230, 0.28);
+    --qb-brand-violet: #7c6ee6;
+    --qb-brand-mid: #7b4fa5;
+    --qb-bubble-own-gradient: linear-gradient(120deg, #453d89, #7b4fa5 55%, #c8499a);
+    --qb-bubble-gradient: var(--qb-bubble-own-gradient);
+    --qb-bubble-text: #ffffff;
+    --qb-bubble-text-muted: rgba(255, 255, 255, 0.9);
+    --qb-bubble-border: rgba(255, 255, 255, 0.28);
+    --qb-bubble-card-bg: rgba(255, 255, 255, 0.14);
+    --qb-bubble-card-border: rgba(255, 255, 255, 0.28);
+    --qb-bubble-btn-bg: rgba(255, 255, 255, 0.16);
+    --qb-bubble-btn-border: rgba(255, 255, 255, 0.5);
+    --qb-bubble-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 9px 22px rgba(200, 73, 154, 0.24);
+    --qb-illustration-fill: #F3EFFB;
+    --qb-illustration-stroke: #DCD3F5;
+    --qb-illustration-accent: #F7D9EC;
+    --qb-illustration-panel: #f1ecff;
+    --qb-danger-gradient: linear-gradient(105deg, #b42318, #d92d20);
+    --qb-neutral-text: #1f2937;
+    --qb-neutral-muted: #64748b;
+    --qb-text-soft: #475569;
+    --qb-danger: #b42318;
+    --qb-danger-soft: #fff1f0;
+    --qb-danger-border: #fecaca;
+    --qb-surface-muted: #f1f3f9;
+    --qb-surface-tint: #f8f6ff;
+    --qb-border-strong: #d7deea;
+    --qb-border-accent: #d8cef4;
+    --messages-pane-bg: var(--qb-surface-soft, #fbfaff);
+    --messages-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%237C6EE6' stroke-opacity='0.04' stroke-width='1.4'%3E%3Ccircle cx='20' cy='22' r='6'/%3E%3Ccircle cx='84' cy='48' r='4'/%3E%3Cpath d='M102 18h18M14 92h20M92 108h26' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html[data-theme="dark"] {
+    --qb-primary-text: #c4b5fd;
+    --qb-magenta-text: #f0a2d0;
+    --qb-background: #0f0e14;
+    --qb-canvas: #0f0e14;
+    --qb-surface: #17151f;
+    --qb-surface-soft: #1b1826;
+    --qb-background-soft: #1b1826;
+    --qb-input: #1b1826;
+    --qb-border: #2d2938;
+    --qb-border-light: #262231;
+    --qb-text: #f8f6fc;
+    --qb-text-strong: #ffffff;
+    --qb-text-dark: #f8f6fc;
+    --qb-muted: #c6c0d0;
+    --qb-text-muted: #c6c0d0;
+    --qb-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.65);
+    --qb-shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.65);
+    --qb-shadow-hover: 0 24px 48px -20px rgba(0, 0, 0, 0.75);
+    --qb-scrollbar-thumb: #5d526d;
+    --qb-scrollbar-track: #1b1826;
+    --qb-on-brand: #ffffff;
+    --qb-selection-bg: rgba(124, 110, 230, 0.42);
+    --qb-selection-text: #ffffff;
+    --qb-focus-ring: 0 0 0 3px rgba(124, 110, 230, 0.42);
+    --qb-neutral-text: #f8f6fc;
+    --qb-neutral-muted: #c6c0d0;
+    --qb-text-soft: #d7d2e0;
+    --qb-danger: #f5c99d;
+    --qb-danger-soft: #392b24;
+    --qb-danger-border: #5f4232;
+    --qb-surface-muted: #17151f;
+    --qb-surface-tint: #17151f;
+    --qb-border-strong: #2d2938;
+    --qb-border-accent: #3a3450;
+    --messages-pane-bg: var(--qb-surface, #17151f);
+    --messages-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.025' stroke-width='1'%3E%3Ccircle cx='20' cy='22' r='6'/%3E%3Ccircle cx='84' cy='48' r='4'/%3E%3Cpath d='M102 18h18M14 92h20M92 108h26' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+    --qb-primary: #8e7cc8;
+    --qb-primary-dark: #6b5aa6;
+    --qb-primary-light: #b39df5;
+    --qb-magenta: #f0a2d0;
+    --qb-magenta-light: #f0a2d0;
+    --qb-accent: #e8a8d8;
+    --qb-brand-gradient: linear-gradient(105deg, #8e7cc8, #f0a2d0);
+    --qb-radius: 18px;
+    --qb-brand-violet: #c4b5fd;
+    --qb-brand-mid: #a594f0;
+    --qb-bubble-own-gradient: linear-gradient(120deg, #8e7cc8, #a594f0 55%, #f0a2d0);
+    --qb-bubble-gradient: var(--qb-bubble-own-gradient);
+    --qb-bubble-text: #ffffff;
+    --qb-bubble-text-muted: rgba(255, 255, 255, 0.9);
+    --qb-bubble-border: rgba(255, 255, 255, 0.28);
+    --qb-bubble-card-bg: rgba(255, 255, 255, 0.14);
+    --qb-bubble-card-border: rgba(255, 255, 255, 0.28);
+    --qb-bubble-btn-bg: rgba(255, 255, 255, 0.16);
+    --qb-bubble-btn-border: rgba(255, 255, 255, 0.5);
+    --qb-bubble-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 9px 22px rgba(240, 162, 208, 0.24);
+    --qb-illustration-fill: var(--qb-surface, #17151f);
+    --qb-illustration-stroke: var(--qb-border, #2d2938);
+    --qb-illustration-accent: var(--qb-surface-muted, #17151f);
+    --qb-illustration-panel: var(--qb-surface, #17151f);
+    --qb-danger-gradient: linear-gradient(105deg, #f5c99d, #e8a8d8);
 }
 
 html,
@@ -15,17 +140,80 @@ body,
 
 body {
     margin: 0;
-    background: #f7f9fc;
+    background: var(--qb-canvas, #f7f9fc);
 }
 
-@media (max-width: 900px) {
+html,
+body,
+#app {
+    scrollbar-color: var(--qb-scrollbar-thumb) var(--qb-scrollbar-track);
+    scrollbar-width: thin;
+}
+
+* {
+    scrollbar-color: var(--qb-scrollbar-thumb) var(--qb-scrollbar-track);
+    scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: var(--qb-scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--qb-scrollbar-thumb);
+    border: 2px solid var(--qb-scrollbar-track);
+    border-radius: 999px;
+}
+
+.app-shell,
+.page-shell,
+.main,
+.main-content,
+.student-main-content,
+.content,
+.content-container,
+.content-wrap {
+    background-color: var(--qb-background);
+    color: var(--qb-text);
+}
+
+.app-shell,
+.page-shell,
+.messages-page,
+.student-dashboard {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+.app-shell *,
+.page-shell *,
+.messages-page *,
+.student-dashboard * {
+    scroll-padding-top: 12px;
+}
+
+.app-shell .admin-scroll, .info-scroll, .meeting-dialog-scroll, .meeting-scroll, .new-group-scroll, .record-scroll, .scroll-body, .send-rules-scroll, .table-scroll,
+.messages-page .admin-scroll, .info-scroll, .meeting-dialog-scroll, .meeting-scroll, .new-group-scroll, .record-scroll, .scroll-body, .send-rules-scroll, .table-scroll,
+.student-dashboard .admin-scroll, .info-scroll, .meeting-dialog-scroll, .meeting-scroll, .new-group-scroll, .record-scroll, .scroll-body, .send-rules-scroll, .table-scroll {
+    overscroll-behavior: contain;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+
+@media (max-width: 1024px) {
 
     .shared-sidebar {
         display: none;
-    }
-
-    .shared-mobile-topbar {
-        display: flex;
     }
 
     .app-shell,
@@ -33,7 +221,7 @@ body {
     .main-content,
     .main {
         box-sizing: border-box;
-        padding-top: 64px;
+        padding-top: 0;
         padding-bottom: 12px;
     }
 
@@ -57,7 +245,7 @@ body {
     .page-shell,
     .main-content,
     .main {
-        padding-top: 60px;
+        padding-top: 0;
         padding-bottom: 10px;
     }
 
@@ -65,5 +253,248 @@ body {
     .content-container,
     .content-wrap {
         padding-top: 6px;
+    }
+}
+
+html[data-app-mode="portal"] body,
+html[data-app-mode="portal"] #app,
+html[data-app-mode="desk"] body,
+html[data-app-mode="desk"] #app {
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.portal-shell {
+    display: flex;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--qb-background);
+    color: var(--qb-text);
+}
+
+.portal-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    margin-left: 255px;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--qb-scrollbar-thumb) var(--qb-scrollbar-track);
+}
+
+.portal-content::-webkit-scrollbar {
+    width: 9px;
+}
+
+.portal-content::-webkit-scrollbar-track {
+    background: var(--qb-scrollbar-track);
+}
+
+.portal-content::-webkit-scrollbar-thumb {
+    background: var(--qb-scrollbar-thumb);
+    border-radius: 999px;
+}
+
+.portal-content-inner {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 34px 16px 25px;
+    box-sizing: border-box;
+}
+
+.portal-content-fixed,
+.portal-content-embedded {
+    overflow: hidden;
+}
+
+.portal-content-fixed .portal-content-inner,
+.portal-content-embedded .portal-content-inner {
+    max-width: none;
+    height: 100%;
+    padding: 0;
+}
+
+.portal-shell-embedded .portal-content {
+    margin-left: 0;
+}
+
+.portal-shell:not(.portal-shell-embedded-page) .portal-content:not(.portal-content-fixed) .portal-content-inner :is(.app-shell, .page-shell, .fees-page, .students-page, .student-notifications-page, .student-dashboard, .app-layout, .main, .main-content, .student-main-content, .content, .content-container, .content-wrap) {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+}
+
+.portal-content-fixed :is(.messages-page, .main-content) {
+    margin-left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+}
+
+.portal-content-fixed .messages-body {
+    padding: 14px 18px 16px;
+}
+
+.portal-route-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 160px;
+    color: var(--qb-muted);
+    font-size: 13px;
+}
+
+.portal-route-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--qb-border);
+    border-top-color: var(--qb-primary);
+    border-radius: 50%;
+    animation: portal-route-spin 700ms linear infinite;
+}
+
+@keyframes portal-route-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 1024px) {
+    .portal-content {
+        margin-left: 0;
+        height: calc(100dvh - env(safe-area-inset-top));
+        min-height: 0;
+    }
+
+    .portal-content-inner {
+        padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+    }
+
+    .portal-content-fixed .portal-content-inner,
+    .portal-content-embedded .portal-content-inner {
+        padding: 0;
+    }
+
+    .portal-route-loading {
+        min-height: 120px;
+    }
+}
+
+@media (max-width: 480px) {
+    .portal-content-inner {
+        padding: calc(16px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)) 12px;
+    }
+}
+
+.page-top-safe {
+    padding-right: 56px;
+    box-sizing: border-box;
+}
+.page-top-safe .page-header,
+.page-top-safe > header,
+.page-top-safe > .breadcrumb,
+.page-top-safe > .page-header {
+    padding-right: 56px;
+}
+
+@media (max-width: 320px) {
+    .portal-content-inner {
+        padding: calc(16px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom)) 10px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    .app-shell :where(button, a, input, select, textarea, [role="button"], .stat-card, .panel, .card, .badge, .list-row),
+    .messages-page :where(button, a, input, select, textarea, [role="button"], .active-card, .attendance-card, .attendance-card-row, .audio-card, .auth-card, .blue-card, .card-badge, .card-description, .card-glow, .card-icon, .card-label, .card-line, .card-top, .card-value, .chat-link-card, .clickable-card, .contact-card, .contact-card-name, .contact-card-role, .disabled-card, .fee-account-card, .file-card, .file-card-name, .file-card-size, .filter-card, .green-card, .login-card, .media-card, .meeting-card, .meeting-card-actions, .meeting-card-title, .meeting-card-top, .meeting-card-unavailable, .mobile-student-card, .modal-card, .orange-card, .overview-card, .payment-card, .payment-card-footer, .payment-card-top, .poll-card, .profile-card, .profile-info-card, .profile-photo-card, .purple-card, .quick-action-card, .quick-card, .search-card, .stat-card, .stat-card-top, .student-card, .summary-card, .total-card, .admin-row, .archived-row, .assessment-dd-arrow, .attendance-card-row, .auth-link-row, .button-arrow, .contact-row, .eyebrow, .filter-label-row, .group-row, .group-row-bottom, .group-row-main, .group-row-name, .group-row-preview, .group-row-time, .group-row-top, .group-row-typing, .groups-head-row, .guardian-row, .heading-row, .info-danger-row, .info-send-rule-arrow, .info-send-rule-row, .input-row, .label-row, .leave-row, .legend-row, .list-row, .member-row, .msg-row, .msg-time-row, .notification-row, .overview-row, .picker-row, .picker-row-main, .picker-row-mark, .picker-row-name, .picker-row-sub, .picker-row-tag, .poll-option-row, .poll-row, .poll-row-body, .poll-row-top, .remember-row, .roster-row, .row-actions, .row-archive, .search-row, .section-eyebrow, .select-arrow, .student-row, .title-row, .votes-row, .votes-row-top, .assessment-dd-menu, .attachment-menu, .chat-call-menu, .chat-more-menu, .composer-menu, .composer-menu-icon, .composer-menu-item, .mobile-menu-button, .msg-action-menu, .calendar-details-dialog, .meeting-dialog-actions, .meeting-dialog-backdrop, .meeting-dialog-cancel, .meeting-dialog-close, .meeting-dialog-count, .meeting-dialog-count-bottom, .meeting-dialog-error, .meeting-dialog-field, .meeting-dialog-head, .meeting-dialog-heading, .meeting-dialog-hint, .meeting-dialog-input, .meeting-dialog-label, .meeting-dialog-layer, .meeting-dialog-modal, .meeting-dialog-option, .meeting-dialog-options, .meeting-dialog-scroll, .meeting-dialog-section, .meeting-dialog-submit, .meeting-dialog-subtitle, .meeting-dialog-textarea, .meeting-dialog-title, .admin-filter-panel, .auth-panel, .bell-panel, .bell-panel-head, .bell-panel-list, .bell-panel-meta, .calendar-panel, .camera-panel, .chart-panel, .chat-panel, .clickable-panel, .composer-panels, .detail-panel, .emoji-panel, .filter-panel, .groups-panel, .history-panel, .holiday-panel, .info-panel, .info-tab-panel, .instructor-filter-panel, .leave-panel, .overview-panel, .panel, .panel-body, .panel-close, .panel-count, .panel-head, .panel-header, .panel-header-actions, .panel-icon, .panel-link, .panel-title, .panel-total, .profile-panel, .quick-actions-panel, .records-panel, .take-attendance-panel, .today-panel, .toolbar-panel, .viewer-panel, .votes-panel),
+    .student-dashboard :where(button, a, input, select, textarea, [role="button"], .panel, .card, .badge, .list-row) {
+        transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .app-shell > .main > .content,
+    .messages-page .messages-shell,
+    .student-dashboard .student-hero {
+        animation: qb-surface-enter 180ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    @keyframes qb-surface-enter {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+html[data-embedded-dashboard="1"] body,
+html[data-embedded-dashboard="1"] #app {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+}
+
+html[data-embedded-dashboard="1"] .portal-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+}
+
+html[data-embedded-dashboard="1"] .portal-content {
+    margin-left: 0;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+html[data-embedded-dashboard="1"] .portal-content-embedded .portal-content-inner {
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.qb-theme-syncing,
+    html.qb-theme-syncing body,
+    html.qb-theme-syncing #app,
+    html.qb-theme-syncing .portal-shell,
+    html.qb-theme-syncing .portal-content {
+        transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 }

@@ -3,122 +3,124 @@
     <button type="button" class="info-backdrop" aria-label="Close chat information" v-on:click="$emit('close')"></button>
     <aside class="info-panel">
       <button type="button" class="info-handle" aria-label="Close chat information" v-on:click="$emit('close')"></button>
-      <div class="info-cover">
-        <span class="info-avatar">{{ avatarText }}</span>
-        <span class="info-name">{{ title }}</span>
-        <span class="info-meta">{{ memberCount }} members</span>
-        <span v-if="creatorName" class="info-creator">Created by {{ creatorName }}</span>
-        <button type="button" class="info-close" aria-label="Close chat information" v-on:click="$emit('close')">×</button>
-      </div>
-      <div class="info-quick-actions">
-        <button type="button" class="info-quick" aria-label="Search in chat" v-on:click="$emit('search')">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <span>Search</span>
-        </button>
-        <button type="button" class="info-quick" v-bind:aria-label="soundLabel" v-on:click="$emit('toggle-sound')">
-          <svg v-if="soundMuted" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <svg v-else viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.6 1.6 1.6 4.4 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>{{ soundMuted ? 'Unmute' : 'Mute' }}</span>
-        </button>
-        <button type="button" class="info-quick" aria-label="View members" v-on:click="$emit('view-members')">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.6-3 2.2-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 6.2c1.7.3 2.8 1.5 2.8 3.1 0 1.4-.9 2.6-2.2 3.1M17.5 14.7c2 .5 3.1 1.9 3.5 4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <span>Members</span>
-        </button>
-      </div>
-      <button type="button" class="info-send-rule-row" aria-label="Group admins" v-on:click="$emit('open-group-admins')">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.2-2.8 7.6-7 9.5-4.2-1.9-7-5.3-7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="info-send-rule-copy">
-          <span class="info-send-rule-name">Group admins</span>
-          <span class="info-send-rule-helper">{{ groupAdminsLabel }}</span>
-        </span>
-        <span class="info-send-rule-arrow">›</span>
-      </button>
-      <button type="button" class="info-send-rule-row" aria-label="Meetings" v-on:click="$emit('open-meetings')">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="info-send-rule-copy">
-          <span class="info-send-rule-name">Meetings</span>
-          <span class="info-send-rule-helper">{{ meetingPolicyLabel }}</span>
-        </span>
-        <span class="info-send-rule-arrow">›</span>
-      </button>
-      <button v-if="canManageSendRules" type="button" class="info-send-rule-row" aria-label="Who can send messages" v-on:click="$emit('open-send-rules')">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <span class="info-send-rule-copy">
-          <span class="info-send-rule-name">Who can send messages</span>
-          <span class="info-send-rule-helper">{{ sendModeLabel }}</span>
-        </span>
-        <span class="info-send-rule-arrow">›</span>
-      </button>
-      <div v-if="description" class="info-description">{{ description }}</div>
-      <div class="info-tabs" role="tablist">
-        <button type="button" role="tab" class="info-tab" v-bind:class="activeTab === 'media' ? 'info-tab-active' : ''" v-bind:aria-selected="activeTab === 'media' ? 'true' : 'false'" v-on:click="setTab('media')">Media <span>{{ mediaCount }}</span></button>
-        <button type="button" role="tab" class="info-tab" v-bind:class="activeTab === 'files' ? 'info-tab-active' : ''" v-bind:aria-selected="activeTab === 'files' ? 'true' : 'false'" v-on:click="setTab('files')">Files <span>{{ filesCount }}</span></button>
-        <button type="button" role="tab" class="info-tab" v-bind:class="activeTab === 'links' ? 'info-tab-active' : ''" v-bind:aria-selected="activeTab === 'links' ? 'true' : 'false'" v-on:click="setTab('links')">Links <span>{{ linksCount }}</span></button>
-      </div>
       <div class="info-scroll">
-        <div v-if="activeTab === 'media'" class="info-tab-panel">
-          <div v-if="shownMedia.length === 0" class="info-empty">
-            <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="6" fill="#f1ecff"/><circle cx="17" cy="20" r="3.5" fill="#7c6ee6"/><path d="M10 33l9-9 6 6 5-5 8 8" fill="none" stroke="#453d89" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>No media yet</span>
-          </div>
-          <div v-else class="media-grid">
-            <a v-for="item in shownMedia" v-bind:key="item.message_name + '-media-' + item.file_name" class="media-tile" v-bind:href="item.download_url" target="_blank" rel="noopener noreferrer" v-bind:title="item.file_name">
-              <img v-if="item.message_type === 'image'" v-bind:src="item.preview_url || item.download_url" v-bind:alt="item.file_name" loading="lazy" />
-              <span v-else class="media-video">
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 7l9 5-9 5z" fill="currentColor"/></svg>
-              </span>
-            </a>
-          </div>
-          <button v-if="!showAllMedia && mediaItems.length > 6" type="button" class="view-all" v-on:click="expand">View all</button>
+        <div class="info-cover">
+          <span class="info-avatar">{{ avatarText }}</span>
+          <span class="info-name">{{ title }}</span>
+          <span class="info-meta">{{ memberCount }} members</span>
+          <span v-if="creatorName" class="info-creator">Created by {{ creatorName }}</span>
+          <button type="button" class="info-close" aria-label="Close chat information" v-on:click="$emit('close')">×</button>
         </div>
-        <div v-if="activeTab === 'files'" class="info-tab-panel">
-          <div v-if="shownDocuments.length === 0" class="info-empty">
-            <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M13 6h15l8 8v28H13z" fill="#f1ecff" stroke="#d8cef4" stroke-width="2"/><path d="M28 6v9h8M18 26h13M18 32h10" fill="none" stroke="#453d89" stroke-width="2.2" stroke-linecap="round"/></svg>
-            <span>No files yet</span>
-          </div>
-          <div v-else>
-            <div class="shared-item" v-for="item in shownDocuments" v-bind:key="item.message_name + '-file-' + item.file_name">
-              <span v-bind:class="tileClass(item)" class="info-tile">{{ tileLabel(item) }}</span>
-              <span class="shared-detail">
-                <span class="shared-title">{{ item.file_name }}</span>
-                <span class="shared-meta">{{ dateLabel(item.sent_at) }} · {{ sizeLabel(item.file_size) }}</span>
-              </span>
-              <a class="download-btn" v-bind:href="item.download_url" download>Download</a>
+        <div class="info-quick-actions">
+          <button type="button" class="info-quick" aria-label="Search in chat" v-on:click="$emit('search')">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>Search</span>
+          </button>
+          <button type="button" class="info-quick" v-bind:aria-label="soundLabel" v-on:click="$emit('toggle-sound')">
+            <svg v-if="soundMuted" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg v-else viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.6 1.6 1.6 4.4 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>{{ soundMuted ? 'Unmute' : 'Mute' }}</span>
+          </button>
+          <button type="button" class="info-quick" aria-label="View members" v-on:click="$emit('view-members')">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.6-3 2.2-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 6.2c1.7.3 2.8 1.5 2.8 3.1 0 1.4-.9 2.6-2.2 3.1M17.5 14.7c2 .5 3.1 1.9 3.5 4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>Members</span>
+          </button>
+        </div>
+        <button type="button" class="info-send-rule-row" aria-label="Group admins" v-on:click="$emit('open-group-admins')">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.2-2.8 7.6-7 9.5-4.2-1.9-7-5.3-7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="info-send-rule-copy">
+            <span class="info-send-rule-name">Group admins</span>
+            <span class="info-send-rule-helper">{{ groupAdminsLabel }}</span>
+          </span>
+          <span class="info-send-rule-arrow">›</span>
+        </button>
+        <button type="button" class="info-send-rule-row" aria-label="Meetings" v-on:click="$emit('open-meetings')">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span class="info-send-rule-copy">
+            <span class="info-send-rule-name">Meetings</span>
+            <span class="info-send-rule-helper">{{ meetingPolicyLabel }}</span>
+          </span>
+          <span class="info-send-rule-arrow">›</span>
+        </button>
+        <button v-if="canManageSendRules" type="button" class="info-send-rule-row" aria-label="Who can send messages" v-on:click="$emit('open-send-rules')">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="info-send-rule-copy">
+            <span class="info-send-rule-name">Who can send messages</span>
+            <span class="info-send-rule-helper">{{ sendModeLabel }}</span>
+          </span>
+          <span class="info-send-rule-arrow">›</span>
+        </button>
+        <div v-if="description" class="info-description">{{ description }}</div>
+        <div class="info-tabs" role="tablist">
+          <button type="button" role="tab" class="info-tab" v-bind:class="activeTab === 'media' ? 'info-tab-active' : ''" v-bind:aria-selected="activeTab === 'media' ? 'true' : 'false'" v-on:click="setTab('media')">Media <span>{{ mediaCount }}</span></button>
+          <button type="button" role="tab" class="info-tab" v-bind:class="activeTab === 'files' ? 'info-tab-active' : ''" v-bind:aria-selected="activeTab === 'files' ? 'true' : 'false'" v-on:click="setTab('files')">Files <span>{{ filesCount }}</span></button>
+          <button type="button" role="tab" class="info-tab" v-bind:class="activeTab === 'links' ? 'info-tab-active' : ''" v-bind:aria-selected="activeTab === 'links' ? 'true' : 'false'" v-on:click="setTab('links')">Links <span>{{ linksCount }}</span></button>
+        </div>
+        <div class="info-tab-content">
+          <div v-if="activeTab === 'media'" class="info-tab-panel">
+            <div v-if="shownMedia.length === 0" class="info-empty">
+              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="6" fill="var(--qb-illustration-panel)"/><circle cx="17" cy="20" r="3.5" fill="#7c6ee6"/><path d="M10 33l9-9 6 6 5-5 8 8" fill="none" stroke="#453d89" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>No media yet</span>
             </div>
-          </div>
-          <button v-if="!showAllFiles && documentItems.length > 6" type="button" class="view-all" v-on:click="expand">View all</button>
-        </div>
-        <div v-if="activeTab === 'links'" class="info-tab-panel">
-          <div v-if="shownLinks.length === 0" class="info-empty">
-            <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M20 28l-3 3a6 6 0 0 1-8-8l6-6a6 6 0 0 1 8 0M28 20l3-3a6 6 0 0 1 8 8l-6 6a6 6 0 0 1-8 0M18 30l12-12" fill="none" stroke="#453d89" stroke-width="2.2" stroke-linecap="round"/></svg>
-            <span>No links yet</span>
-          </div>
-          <div v-else>
-            <div class="shared-item" v-for="item in shownLinks" v-bind:key="item.message_name + '-link-' + item.url">
-              <span class="info-tile info-tile-link">URL</span>
-              <span class="shared-detail">
-                <span class="shared-title">{{ item.host || host(item.url) }}</span>
-                <a class="shared-url" v-bind:href="item.url" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
-                <span class="shared-meta">{{ dateLabel(item.sent_at) }}</span>
-              </span>
+            <div v-else class="media-grid">
+              <a v-for="item in shownMedia" v-bind:key="item.message_name + '-media-' + item.file_name" class="media-tile" v-bind:href="item.download_url" target="_blank" rel="noopener noreferrer" v-bind:title="item.file_name">
+                <img v-if="item.message_type === 'image'" v-bind:src="item.preview_url || item.download_url" v-bind:alt="item.file_name" loading="lazy" />
+                <span v-else class="media-video">
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 7l9 5-9 5z" fill="currentColor"/></svg>
+                </span>
+              </a>
             </div>
+            <button v-if="!showAllMedia && mediaItems.length > 6" type="button" class="view-all" v-on:click="expand">View all</button>
           </div>
-          <button v-if="!showAllLinks && links.length > 6" type="button" class="view-all" v-on:click="expand">View all</button>
+          <div v-if="activeTab === 'files'" class="info-tab-panel">
+            <div v-if="shownDocuments.length === 0" class="info-empty">
+              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M13 6h15l8 8v28H13z" fill="var(--qb-illustration-panel)" stroke="var(--qb-border-accent, #d8cef4)" stroke-width="2"/><path d="M28 6v9h8M18 26h13M18 32h10" fill="none" stroke="#453d89" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>No files yet</span>
+            </div>
+            <div v-else>
+              <div class="shared-item" v-for="item in shownDocuments" v-bind:key="item.message_name + '-file-' + item.file_name">
+                <span v-bind:class="tileClass(item)" class="info-tile">{{ tileLabel(item) }}</span>
+                <span class="shared-detail">
+                  <span class="shared-title">{{ item.file_name }}</span>
+                  <span class="shared-meta">{{ dateLabel(item.sent_at) }} · {{ sizeLabel(item.file_size) }}</span>
+                </span>
+                <a class="download-btn" v-bind:href="item.download_url" download>Download</a>
+              </div>
+            </div>
+            <button v-if="!showAllFiles && documentItems.length > 6" type="button" class="view-all" v-on:click="expand">View all</button>
+          </div>
+          <div v-if="activeTab === 'links'" class="info-tab-panel">
+            <div v-if="shownLinks.length === 0" class="info-empty">
+              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M20 28l-3 3a6 6 0 0 1-8-8l6-6a6 6 0 0 1 8 0M28 20l3-3a6 6 0 0 1 8 8l-6 6a6 6 0 0 1-8 0M18 30l12-12" fill="none" stroke="#453d89" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>No links yet</span>
+            </div>
+            <div v-else>
+              <div class="shared-item" v-for="item in shownLinks" v-bind:key="item.message_name + '-link-' + item.url">
+                <span class="info-tile info-tile-link">URL</span>
+                <span class="shared-detail">
+                  <span class="shared-title">{{ item.host || host(item.url) }}</span>
+                  <a class="shared-url" v-bind:href="item.url" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
+                  <span class="shared-meta">{{ dateLabel(item.sent_at) }}</span>
+                </span>
+              </div>
+            </div>
+            <button v-if="!showAllLinks && links.length > 6" type="button" class="view-all" v-on:click="expand">View all</button>
+          </div>
         </div>
-      </div>
-      <div class="info-danger">
-        <button type="button" class="info-danger-row" aria-label="Delete chat" v-on:click="$emit('delete-chat')">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <span>Delete chat</span>
-        </button>
-        <button v-if="canExitGroup" type="button" class="info-danger-row" aria-label="Exit group" v-on:click="$emit('exit-group')">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M14 5h5v14h-5M11 8l-4 4 4 4M7 12h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Exit group</span>
-        </button>
-        <button v-if="canDeleteGroup" type="button" class="info-danger-row" aria-label="Delete group" v-on:click="$emit('delete-group')">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <span>Delete group</span>
-        </button>
+        <div class="info-danger">
+          <button type="button" class="info-danger-row" aria-label="Delete chat" v-on:click="$emit('delete-chat')">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>Delete chat</span>
+          </button>
+          <button v-if="canExitGroup" type="button" class="info-danger-row" aria-label="Exit group" v-on:click="$emit('exit-group')">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M14 5h5v14h-5M11 8l-4 4 4 4M7 12h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Exit group</span>
+          </button>
+          <button v-if="canDeleteGroup" type="button" class="info-danger-row" aria-label="Delete group" v-on:click="$emit('delete-group')">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>Delete group</span>
+          </button>
+        </div>
       </div>
       <GroupAdminsPanel
         v-if="groupAdminsOpen"
@@ -561,13 +563,33 @@ export default {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid #ece8f7;
-  background: #ffffff;
+  border-left: 1px solid var(--qb-border, #ece8f7);
+  background: var(--qb-surface, #ffffff);
   box-shadow: -10px 0 30px rgba(69, 61, 137, 0.12);
   overflow: hidden;
 }
 .info-handle {
   display: none;
+  flex: 0 0 auto;
+}
+.info-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qb-scrollbar-thumb, #c9bbd6) var(--qb-scrollbar-track, #f8f5fa);
+}
+.info-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.info-scroll::-webkit-scrollbar-track {
+  background: var(--qb-scrollbar-track, #f8f5fa);
+}
+.info-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--qb-scrollbar-thumb, #c9bbd6);
 }
 .info-cover {
   position: relative;
@@ -651,7 +673,7 @@ export default {
   border: none;
   border-radius: 12px;
   background: transparent;
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
   font-family: inherit;
   font-size: 10px;
   font-weight: 700;
@@ -663,11 +685,11 @@ export default {
   padding: 8px;
   box-sizing: border-box;
   border-radius: 50%;
-  background: #f1ecff;
+  background: var(--qb-surface-soft, #f1ecff);
 }
 .info-quick:hover,
 .info-quick:focus-visible {
-  background: #f8f6ff;
+  background: var(--qb-surface-soft, #f8f6ff);
   outline: 2px solid #7c6ee6;
   outline-offset: 1px;
 }
@@ -683,9 +705,9 @@ export default {
   box-sizing: border-box;
   border: 1px solid #eee9f8;
   border-radius: 14px;
-  background: #fcfbff;
+  background: var(--qb-surface-soft, #fcfbff);
   box-shadow: 0 5px 14px rgba(69, 61, 137, 0.06);
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
@@ -698,17 +720,17 @@ export default {
   gap: 3px;
 }
 .info-send-rule-name {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 11px;
   font-weight: 800;
 }
 .info-send-rule-helper {
-  color: #7b718f;
+  color: var(--qb-muted, #7b718f);
   font-size: 10px;
 }
 .info-send-rule-arrow {
   flex: 0 0 auto;
-  color: #7c6ee6;
+  color: var(--qb-brand-violet, #7c6ee6);
   font-size: 18px;
 }
 .info-description {
@@ -717,8 +739,8 @@ export default {
   padding: 9px 11px;
   border: 1px solid #f1edf9;
   border-radius: 12px;
-  background: #faf8ff;
-  color: #475569;
+  background: var(--qb-surface-soft, #faf8ff);
+  color: var(--qb-text-soft, #475569);
   font-size: 11px;
   line-height: 1.5;
   word-break: break-word;
@@ -736,7 +758,7 @@ export default {
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-family: inherit;
   font-size: 11px;
   font-weight: 800;
@@ -747,14 +769,14 @@ export default {
   margin-left: 4px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: #f1ecff;
-  color: #453d89;
+  background: var(--qb-surface-soft, #f1ecff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 9px;
 }
 .info-tab-active {
-  border-color: #e7dff8;
-  background: #f8f6ff;
-  color: #453d89;
+  border-color: var(--qb-border, #e7dff8);
+  background: var(--qb-surface-soft, #f8f6ff);
+  color: var(--qb-primary-text, #453d89);
 }
 .info-tab:focus-visible,
 .info-send-rule-row:focus-visible,
@@ -770,9 +792,26 @@ export default {
 .info-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 4px 14px 12px 14px;
+  padding: 12px 14px 16px 14px;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qb-scrollbar-thumb, #c9bbd6) var(--qb-scrollbar-track, #f8f5fa);
+}
+.info-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.info-scroll::-webkit-scrollbar-track {
+  background: var(--qb-scrollbar-track, #f8f5fa);
+}
+.info-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--qb-scrollbar-thumb, #c9bbd6);
+}
+.info-tab-content {
+  flex: 0 0 auto;
+  min-height: 160px;
 }
 .info-tab-panel {
   min-width: 0;
@@ -783,7 +822,7 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 20px 10px;
-  color: #7b718f;
+  color: var(--qb-muted, #7b718f);
   font-size: 11px;
 }
 .media-grid {
@@ -797,9 +836,9 @@ export default {
   width: 100%;
   aspect-ratio: 1 / 1;
   box-sizing: border-box;
-  border: 1px solid #ece8f7;
+  border: 1px solid var(--qb-border, #ece8f7);
   border-radius: 10px;
-  background: #f4f1ff;
+  background: var(--qb-surface-soft, #f4f1ff);
   overflow: hidden;
 }
 .media-tile img {
@@ -841,7 +880,7 @@ export default {
   background: #0ea5a4;
 }
 .info-tile-file {
-  background: #453d89;
+  background: var(--qb-primary, #453d89);
 }
 .info-tile-link {
   background: #7c6ee6;
@@ -854,17 +893,17 @@ export default {
   gap: 3px;
 }
 .shared-title {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 11px;
   font-weight: 700;
   word-break: break-word;
 }
 .shared-meta {
-  color: #7b718f;
+  color: var(--qb-muted, #7b718f);
   font-size: 10px;
 }
 .shared-url {
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
   font-size: 10px;
   word-break: break-all;
 }
@@ -874,10 +913,10 @@ export default {
   display: inline-flex;
   align-items: center;
   padding: 5px 10px;
-  border: 1px solid #d8cef4;
+  border: 1px solid var(--qb-border-accent, #d8cef4);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 10px;
   font-weight: 800;
   text-decoration: none;
@@ -887,7 +926,7 @@ export default {
   min-height: 40px;
   border: none;
   background: transparent;
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
   font-family: inherit;
   font-size: 11px;
   font-weight: 800;
@@ -896,8 +935,8 @@ export default {
 .info-danger {
   flex: 0 0 auto;
   padding: 6px 14px calc(10px + env(safe-area-inset-bottom)) 14px;
-  border-top: 1px solid #f1edf9;
-  background: #ffffff;
+  border-top: 1px solid var(--qb-border, #ece8f7);
+  background: var(--qb-surface, #ffffff);
 }
 .info-danger-row {
   width: 100%;
@@ -907,7 +946,7 @@ export default {
   gap: 10px;
   padding: 8px 4px;
   border: none;
-  border-bottom: 1px solid #f5f2fb;
+  border-bottom: 1px solid var(--qb-border, #ece8f7);
   background: transparent;
   color: #b42318;
   font-family: inherit;

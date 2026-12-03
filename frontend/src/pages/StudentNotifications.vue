@@ -1,8 +1,7 @@
 <template>
   <div class="student-notifications-page">
-    <Sidebar />
     <main class="main-content">
-      <header class="page-header">
+      <header class="page-header page-top-safe">
         <div>
           <div class="breadcrumb">Education <span>/</span> Notifications</div>
           <h1>Notifications</h1>
@@ -99,7 +98,6 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
-import Sidebar from '@/components/Sidebar.vue'
 import { apiGet, apiPost } from '@/lib/api'
 
 const records = ref([])
@@ -181,15 +179,18 @@ onMounted(loadNotifications)
 <style scoped>
 .student-notifications-page {
   min-height: 100vh;
-  color: #20213a;
-  background: #f6f7fb;
+  color: var(--qb-text, #20213a);
+  background: var(--qb-canvas, #f6f7fb);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .main-content {
   width: calc(100% - 255px);
-  min-height: 100vh;
+  height: 100%;
   margin-left: 255px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
   padding: 34px 38px 50px;
 }
 
@@ -205,17 +206,17 @@ onMounted(loadNotifications)
   display: flex;
   gap: 9px;
   align-items: center;
-  color: #7a7a91;
+  color: var(--qb-muted, #7a7a91);
   font-size: 12px;
 }
 
 .breadcrumb span {
-  color: #b8b8c5;
+  color: var(--qb-muted, #b8b8c5);
 }
 
 h1 {
   margin: 9px 0 5px;
-  color: #20213a;
+  color: var(--qb-text, #20213a);
   font-size: 27px;
 }
 
@@ -223,7 +224,7 @@ h1 {
 .notification-description,
 .empty-state p {
   margin: 0;
-  color: #77778d;
+  color: var(--qb-muted, #77778d);
   line-height: 1.55;
 }
 
@@ -240,10 +241,10 @@ h1 {
 .error-box button {
   min-height: 40px;
   padding: 9px 13px;
-  border: 1px solid #e5e5ed;
+  border: 1px solid var(--qb-border, #e5e5ed);
   border-radius: 8px;
-  color: #45455e;
-  background: #fff;
+  color: var(--qb-text, #45455e);
+  background: var(--qb-surface, #fff);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -270,7 +271,7 @@ button:disabled {
 }
 
 .notifications-section {
-  border-top: 1px solid #e7e7ef;
+  border-top: 1px solid var(--qb-border, #e7e7ef);
 }
 
 .list-heading {
@@ -278,7 +279,7 @@ button:disabled {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 2px;
-  color: #77778d;
+  color: var(--qb-muted, #77778d);
   font-size: 12px;
 }
 
@@ -293,8 +294,8 @@ button:disabled {
   align-items: start;
   gap: 16px;
   padding: 18px 16px;
-  border-bottom: 1px solid #e7e7ef;
-  background: #fff;
+  border-bottom: 1px solid var(--qb-border, #e7e7ef);
+  background: var(--qb-surface, #fff);
 }
 
 .notification-row.is-unread {
@@ -306,7 +307,7 @@ button:disabled {
   height: 8px;
   margin-top: 8px;
   border-radius: 50%;
-  background: #5b5ce2;
+  background: var(--qb-primary, #5b5ce2);
   opacity: 0;
 }
 
@@ -330,7 +331,7 @@ button:disabled {
 .notification-heading h2 {
   min-width: 0;
   margin: 0;
-  color: #24243c;
+  color: var(--qb-text, #24243c);
   font-size: 15px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -341,14 +342,14 @@ button:disabled {
   padding: 3px 7px;
   border-radius: 5px;
   color: #4a4bd0;
-  background: #eeeeff;
+  background: var(--qb-surface-soft, #eeeeff);
   font-size: 10px;
   font-weight: 700;
 }
 
 .notification-description {
   margin-top: 7px;
-  color: #55556c;
+  color: var(--qb-text, #55556c);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -358,7 +359,7 @@ button:disabled {
   flex-wrap: wrap;
   gap: 8px 14px;
   margin-top: 10px;
-  color: #88889b;
+  color: var(--qb-muted, #88889b);
   font-size: 11px;
 }
 
@@ -391,7 +392,7 @@ button:disabled {
   gap: 16px;
   margin-bottom: 20px;
   padding: 14px 16px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--qb-danger-border, #fecaca);
   border-radius: 8px;
   color: #991b1b;
   background: #fff7f7;
@@ -412,7 +413,7 @@ button:disabled {
   justify-items: center;
   gap: 10px;
   padding: 70px 20px;
-  color: #77778d;
+  color: var(--qb-muted, #77778d);
   text-align: center;
 }
 
@@ -420,7 +421,7 @@ button:disabled {
   width: 24px;
   height: 24px;
   border: 2px solid #deddf5;
-  border-top-color: #5b5ce2;
+  border-top-color: var(--qb-primary-text, #5b5ce2);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -431,14 +432,14 @@ button:disabled {
   height: 46px;
   place-items: center;
   border-radius: 50%;
-  color: #5b5ce2;
-  background: #eeeeff;
+  color: var(--qb-primary-text, #5b5ce2);
+  background: var(--qb-surface-soft, #eeeeff);
   font-size: 20px;
 }
 
 .empty-state h2 {
   margin: 4px 0 0;
-  color: #24243c;
+  color: var(--qb-text, #24243c);
   font-size: 17px;
 }
 
@@ -446,7 +447,7 @@ button:disabled {
   to { transform: rotate(360deg); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .main-content {
     width: 100%;
     margin-left: 0;
@@ -495,4 +496,5 @@ button:disabled {
     font-size: 14px;
   }
 }
+
 </style>

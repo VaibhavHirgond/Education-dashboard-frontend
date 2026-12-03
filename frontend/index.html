@@ -6,6 +6,27 @@
   <link rel="icon" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Student Portal</title>
+  <script>
+    var appRoot = document.documentElement;
+    var currentPath = window.location.pathname;
+    var appMode = currentPath.indexOf('/student-portal') === 0 || currentPath === '/' ? 'portal' : 'desk';
+    appRoot.setAttribute('data-app-mode', appMode);
+    var initialTheme = 'light';
+    var parentRoot = window.parent && window.parent !== window ? window.parent.document.documentElement : null;
+    if (parentRoot) {
+      var parentTheme = parentRoot.getAttribute('data-theme');
+      var parentMode = parentRoot.getAttribute('data-theme-mode');
+      if (parentTheme === 'dark' || parentTheme === 'light') {
+        initialTheme = parentTheme;
+      } else if (parentMode === 'dark' || parentMode === 'light') {
+        initialTheme = parentMode;
+      }
+    } else {
+      initialTheme = window.localStorage.getItem('frontend_custom_app.theme') === 'dark' ? 'dark' : 'light';
+    }
+    appRoot.setAttribute('data-theme', initialTheme);
+    appRoot.setAttribute('data-theme-mode', initialTheme);
+  </script>
 </head>
 
 <body>

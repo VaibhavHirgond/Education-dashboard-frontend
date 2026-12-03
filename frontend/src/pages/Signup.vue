@@ -341,14 +341,14 @@ export default {
   justify-content: center;
   padding: 24px;
   background: linear-gradient(135deg, #F8F7FC 0%, #F3EFF9 100%);
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 }
 
 .auth-panel {
   width: min(100%, 980px);
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 24px;
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
@@ -461,7 +461,7 @@ export default {
 
 .mobile-brand p {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 }
 
 .form-header {
@@ -471,7 +471,7 @@ export default {
 .form-label{
   display: inline-block;
   margin-bottom: 12px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -481,12 +481,12 @@ export default {
   margin: 0;
   font-size: 36px;
   line-height: 1.1;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 }
 
 .form-header p {
   margin: 12px 0 0;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   line-height: 1.6;
 }
 
@@ -525,13 +525,13 @@ export default {
 .alert strong {
   display: block;
   margin-bottom: 3px;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
   font-size: 13px;
 }
 
 .alert p{
   margin: 0;
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -551,7 +551,7 @@ export default {
 .form-group label {
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
 }
 
 .input-wrapper {
@@ -563,7 +563,7 @@ export default {
   border: 1px solid #dfe7f1;
   border-radius: 12px;
   padding: 0 12px 0 10px;
-  background: #f8fafc;
+  background: var(--qb-canvas, #f8fafc);
 }
 
 .input-wrapper:focus-within {
@@ -572,7 +572,7 @@ export default {
 }
 
 .input-icon{
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 14px;
   width: 16px;
   text-align: center;
@@ -583,13 +583,13 @@ export default {
   height: 100%;
   border: 0;
   background: transparent;
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
   font-size: 14px;
   outline: none;
 }
 
 .input-wrapper input::placeholder {
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 }
 
 .password-toggle{
@@ -649,7 +649,7 @@ export default {
   justify-content: center;
   gap: 6px;
   margin-top: 24px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 14px;
 }
 
@@ -659,7 +659,7 @@ export default {
   text-decoration: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   .auth-panel {
     grid-template-columns: 1fr;
   }

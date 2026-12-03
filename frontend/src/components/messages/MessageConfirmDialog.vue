@@ -125,20 +125,20 @@ export default {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 18px;
-  border: 1px solid #e7dff8;
+  border: 1px solid var(--qb-border, #e7dff8);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 18px 48px rgba(69, 61, 137, 0.24);
 }
 .confirm-title {
   margin: 0 0 8px 0;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 16px;
   font-weight: 800;
 }
 .confirm-message {
   margin: 0;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 12px;
   line-height: 1.5;
   word-break: break-word;
@@ -148,7 +148,7 @@ export default {
   flex-direction: column;
   gap: 6px;
   margin-top: 14px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 11px;
   font-weight: 700;
   word-break: break-word;
@@ -158,10 +158,10 @@ export default {
   height: 36px;
   box-sizing: border-box;
   padding: 0 10px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 9px;
   outline: none;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
 }
@@ -187,9 +187,9 @@ export default {
   cursor: pointer;
 }
 .confirm-cancel {
-  border: 1px solid #d7deea;
-  background: #ffffff;
-  color: #475569;
+  border: 1px solid var(--qb-border-strong, #d7deea);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text-soft, #475569);
 }
 .confirm-submit {
   border: 1px solid transparent;

@@ -6,7 +6,6 @@
 
 
 
-    <Sidebar />
 
 
 
@@ -22,7 +21,7 @@
 
 
 
-        <section class="page-header">
+        <section class="page-header page-top-safe">
 
 
 
@@ -662,7 +661,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 
 
-import Sidebar from '@/components/Sidebar.vue'
 
 import { getContext, isInstructorUser, isStudentUser } from '@/lib/context'
 
@@ -1344,7 +1342,7 @@ onMounted(() => {
 
 
 
-  color: #111827;
+  color: var(--qb-text, #111827);
 
 
 
@@ -1397,6 +1395,10 @@ onMounted(() => {
 
 
   margin-left: 255px;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 
 
 
@@ -1464,7 +1466,7 @@ onMounted(() => {
 
 
 
-  color: #7c879c;
+  color: var(--qb-muted, #7c879c);
 
 
 
@@ -1564,7 +1566,7 @@ onMounted(() => {
 
 
 
-  color: #C8499A;
+  color: var(--qb-magenta-light, #C8499A);
 
 
 
@@ -1596,7 +1598,7 @@ h1 {
 
 
 
-  color: #111827;
+  color: var(--qb-text, #111827);
 
 
 
@@ -1616,7 +1618,7 @@ h1 {
 
 
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
 
 
@@ -1908,7 +1910,7 @@ h1 {
 
 
 
-  background: #fff;
+  background: var(--qb-surface, #fff);
 
 
 
@@ -1920,7 +1922,7 @@ h1 {
 
 
 
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
 
 
 
@@ -1944,11 +1946,11 @@ h1 {
 
 
 
-  border: 4px solid #e2e8f0;
+  border: 4px solid var(--qb-border, #e2e8f0);
 
 
 
-  border-top-color: #453D89;
+  border-top-color: var(--qb-primary-text, #453D89);
 
 
 
@@ -2024,7 +2026,7 @@ h1 {
 
 
 
-  background: #fff;
+  background: var(--qb-surface, #fff);
 
 
 
@@ -2092,7 +2094,7 @@ h1 {
 
 
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
 
 
@@ -2124,7 +2126,7 @@ h1 {
 
 
 
-  color: #111827;
+  color: var(--qb-text, #111827);
 
 
 
@@ -2136,11 +2138,11 @@ h1 {
 
 
 
-.accent-purple .card-icon { background: linear-gradient(135deg, #EDEBFA, #F8D4E8); color: #C8499A; }
+.accent-purple .card-icon { background: linear-gradient(135deg, #EDEBFA, #F8D4E8); color: var(--qb-magenta-light, #C8499A); }
 
 
 
-.accent-blue .card-icon { background: linear-gradient(135deg, #FCEAF4, #F8D4E8); color: #453D89; }
+.accent-blue .card-icon { background: linear-gradient(135deg, #FCEAF4, #F8D4E8); color: var(--qb-primary-text, #453D89); }
 
 
 
@@ -2153,7 +2155,7 @@ h1 {
 
 
 .filter-panel {
-  background: #fff;
+  background: var(--qb-surface, #fff);
   border-radius: 20px;
   box-shadow: 0 12px 28px rgba(69, 61, 137, 0.04);
   padding: 22px 20px;
@@ -2175,7 +2177,7 @@ h1 {
 
 .filter-header p {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
 }
 
@@ -2192,7 +2194,7 @@ h1 {
 }
 
 .filter-field > span{
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -2203,10 +2205,10 @@ h1 {
 .filter-field select {
   width: 100%;
   height: 44px;
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 11px;
-  background: #fff;
-  color: #1e293b;
+  background: var(--qb-surface, #fff);
+  color: var(--qb-text, #1e293b);
   font: inherit;
   font-size: 13px;
   outline: none;
@@ -2223,7 +2225,7 @@ h1 {
 
 .filter-field input:focus,
 .filter-field select:focus {
-  border-color: #5A4FA8;
+  border-color: var(--qb-primary-text, #5A4FA8);
   box-shadow: 0 0 0 3px rgba(69, 61, 137, 0.1);
 }
 
@@ -2236,16 +2238,16 @@ h1 {
   left: 13px;
   top: 50%;
   transform: translateY(-50%);
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 18px;
   pointer-events: none;
 }
 
 .clear-filter-btn{
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 10px;
-  background: #fff;
-  color: #475569;
+  background: var(--qb-surface, #fff);
+  color: var(--qb-text-soft, #475569);
   padding: 9px 13px;
   font-size: 12px;
   font-weight: 700;
@@ -2253,26 +2255,26 @@ h1 {
 }
 
 .clear-filter-btn:hover {
-  background: #f8fafc;
+  background: var(--qb-canvas, #f8fafc);
 }
 
 .filter-footer{
   margin-top: 14px;
   padding-top: 13px;
   border-top: 1px solid #edf2f7;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 12px;
 }
 
 .filter-footer strong {
-  color: #1e293b;
+  color: var(--qb-text, #1e293b);
 }
 
 .records-panel {
 
 
 
-  background: #fff;
+  background: var(--qb-surface, #fff);
 
 
 
@@ -2336,7 +2338,7 @@ h1 {
 
 
 
-  color: #C8499A;
+  color: var(--qb-magenta-light, #C8499A);
 
 
 
@@ -2376,7 +2378,7 @@ h2 {
 
 
 
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
 
 
 
@@ -2428,13 +2430,13 @@ h2 {
 }
 
 .record-scroll::-webkit-scrollbar-thumb {
-  background: #c7cbe0;
+  background: var(--qb-surface-muted, #c7cbe0);
 
   border-radius: 999px;
 }
 
 .record-scroll::-webkit-scrollbar-thumb:hover {
-  background: #b0b5d2;
+  background: var(--qb-surface-muted, #b0b5d2);
 }
 
 /* Sticky header inside the scroll container. */
@@ -2443,7 +2445,7 @@ h2 {
   top: 0;
   z-index: 1;
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 
 
@@ -2508,7 +2510,7 @@ th{
 
 
 
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
 
 
 
@@ -2536,7 +2538,7 @@ td{
 
 
 
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
 
 
 
@@ -2600,11 +2602,11 @@ td{
 
 
 
-  background: #eef2ff;
+  background: var(--qb-surface-soft, #eef2ff);
 
 
 
-  color: #C8499A;
+  color: var(--qb-magenta-light, #C8499A);
 
 
 
@@ -2644,7 +2646,7 @@ td{
 
 
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
 
 
@@ -2712,7 +2714,7 @@ td{
 
 
 
-.status-pill.neutral { background: #e2e8f0; color: #334155; }
+.status-pill.neutral { background: var(--qb-surface-muted, #e2e8f0); color: var(--qb-text-soft, #334155); }
 
 
 
@@ -2744,7 +2746,7 @@ td{
 
 
 
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
 
 
 
@@ -2780,11 +2782,11 @@ td{
 
 
 
-  background: #f1f5f9;
+  background: var(--qb-surface-muted, #f1f5f9);
 
 
 
-  color: #C8499A;
+  color: var(--qb-magenta-light, #C8499A);
 
 
 
@@ -2816,7 +2818,7 @@ td{
 
 
 
-  color: #111827;
+  color: var(--qb-text, #111827);
 
 
 

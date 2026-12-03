@@ -1,7 +1,6 @@
 <template>
   <div class="fees-page">
 
-    <Sidebar />
 
     <div class="app-layout">
 
@@ -13,7 +12,7 @@
           <!-- =================================================
                PAGE HEADER
           ================================================== -->
-          <section class="page-header">
+          <section class="page-header page-top-safe">
 
             <div class="page-heading">
 
@@ -1123,7 +1122,6 @@
 
 
 <script>
-import Sidebar from '@/components/Sidebar.vue'
 import { getContext, isStudentUser } from '@/lib/context'
 import { apiGet, apiPost, extractMessage } from '@/lib/api'
 
@@ -1131,7 +1129,6 @@ export default {
   name: 'Fees',
 
   components: {
-    Sidebar,
   },
 
   data() {
@@ -1626,7 +1623,7 @@ export default {
   min-width: 0;
   overflow-x: hidden;
 
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 
   background:
     radial-gradient(
@@ -1651,6 +1648,7 @@ export default {
   display: flex;
   width: 100%;
   min-width: 0;
+  height: 100%;
 }
 
 
@@ -1664,6 +1662,10 @@ export default {
   min-width: 0;
 
   margin-left: 250px;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 
   overflow-x: hidden;
 }
@@ -1697,7 +1699,7 @@ export default {
 
   margin-bottom: 9px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 9px;
 }
@@ -1719,7 +1721,7 @@ export default {
 .heading-row h1{
   margin: 0;
 
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 
   font-size: 30px;
   font-weight: 800;
@@ -1731,7 +1733,7 @@ export default {
   margin:
     7px 0 0;
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
   font-size: 12px;
 }
@@ -1750,15 +1752,14 @@ export default {
   padding:
     0 15px;
 
-  border:
-    1px solid
+  border: 1px solid
     #dbe5ef;
 
   border-radius: 10px;
 
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
 
-  background: white;
+  background: var(--qb-surface-soft, #f8f5fa);
 
   font-size: 11px;
   font-weight: 650;
@@ -1794,7 +1795,7 @@ export default {
 .refresh-icon{
   font-size: 15px;
 
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
 }
 
 .spinning {
@@ -1818,14 +1819,12 @@ export default {
 
   padding: 13px 15px;
 
-  border:
-    1px solid
-    #fecaca;
+  border: 1px solid
+    var(--qb-danger-border, #fecaca);
 
   border-radius: 13px;
 
-  background:
-    #fff7f7;
+  background: #fff7f7;
 }
 
 .error-icon {
@@ -1891,7 +1890,10 @@ export default {
   display: grid;
 
   grid-template-columns:
-    repeat(4, minmax(0, 1fr));
+    repeat(
+      auto-fit,
+      minmax(150px, 1fr)
+    );
 
   gap: 13px;
 
@@ -1907,13 +1909,11 @@ export default {
 
   padding: 17px;
 
-  border:
-    1px solid
-    #e4eaf2;
+  border: 1px solid var(--qb-border, #e2e8f0);
 
   border-radius: 16px;
 
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--qb-surface, #ffffff);
 
   box-shadow:
     0 8px 25px
@@ -1949,23 +1949,19 @@ export default {
 }
 
 .summary-card.collected::after {
-  background:
-    rgba(200, 73, 154, 0.08);
+  background: rgba(200, 73, 154, 0.08);
 }
 
 .summary-card.outstanding::after {
-  background:
-    rgba(245, 158, 11, 0.08);
+  background: rgba(245, 158, 11, 0.08);
 }
 
 .summary-card.paid::after {
-  background:
-    rgba(16, 185, 129, 0.08);
+  background: rgba(16, 185, 129, 0.08);
 }
 
 .summary-card.unpaid::after {
-  background:
-    rgba(69, 61, 137, 0.08);
+  background: rgba(69, 61, 137, 0.08);
 }
 
 .card-top {
@@ -1997,7 +1993,7 @@ export default {
 
 .collected .card-icon {
   color: #0284c7;
-  background: #F3EFF9;
+  background: var(--qb-surface-soft, #F3EFF9);
 }
 
 .outstanding .card-icon {
@@ -2011,8 +2007,8 @@ export default {
 }
 
 .unpaid .card-icon {
-  color: #C8499A;
-  background: #EDEBFA;
+  color: var(--qb-magenta-light, #C8499A);
+  background: var(--qb-surface-soft, #EDEBFA);
 }
 
 .card-badge{
@@ -2042,7 +2038,7 @@ export default {
 
   margin-top: 16px;
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
   font-size: 9px;
   font-weight: 650;
@@ -2057,7 +2053,7 @@ export default {
 
   overflow: hidden;
 
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 
   font-size: 23px;
   font-weight: 800;
@@ -2076,7 +2072,7 @@ export default {
 
   margin-top: 4px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 10px;
 }
@@ -2096,7 +2092,7 @@ export default {
 
   border-radius: 999px;
 
-  background: #f1f5f9;
+  background: var(--qb-surface-muted, #f1f5f9);
 }
 
 .card-line span {
@@ -2163,8 +2159,7 @@ export default {
 
   overflow: hidden;
 
-  border:
-    1px solid
+  border: 1px solid
     rgba(90, 79, 168, 0.15);
 
   border-radius: 16px;
@@ -2212,11 +2207,9 @@ export default {
   font-size: 18px;
   font-weight: 800;
 
-  background:
-    rgba(56, 189, 248, 0.12);
+  background: rgba(56, 189, 248, 0.12);
 
-  border:
-    1px solid
+  border: 1px solid
     rgba(125, 211, 252, 0.12);
 }
 
@@ -2263,7 +2256,7 @@ export default {
 .overview-stat span{
   display: block;
 
-  color: #8298b7;
+  color: var(--qb-muted, #8298b7);
 
   font-size: 10px;
 }
@@ -2282,8 +2275,7 @@ export default {
   width: 1px;
   height: 28px;
 
-  background:
-    rgba(148, 163, 184, 0.18);
+  background: rgba(148, 163, 184, 0.18);
 }
 
 
@@ -2443,8 +2435,8 @@ export default {
   font-size: 13px;
   font-weight: 800;
 
-  color: #453D89;
-  background: #ffffff;
+  color: var(--qb-primary-text, #453D89);
+  background: var(--qb-surface, #ffffff);
 
   box-shadow: 0 4px 12px rgba(124, 111, 214, 0.35);
   transition: transform 0.15s ease, filter 0.2s ease;
@@ -2458,7 +2450,7 @@ export default {
 .pay-now-btn:disabled {
   cursor: not-allowed;
 
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
   background: #fce7f3;
   box-shadow: none;
 }
@@ -2555,7 +2547,7 @@ export default {
 
   margin-top: 3px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 12px;
 }
@@ -2571,7 +2563,7 @@ export default {
 
   padding: 12px 14px;
 
-  border: 1px solid #fecaca;
+  border: 1px solid var(--qb-danger-border, #fecaca);
 
   border-radius: 12px;
 
@@ -2641,13 +2633,12 @@ export default {
 
   padding: 17px;
 
-  border:
-    1px solid
+  border: 1px solid
     #e3e9f1;
 
   border-radius: 16px;
 
-  background: white;
+  background: var(--qb-surface, #ffffff);
 
   box-shadow:
     0 7px 22px
@@ -2685,9 +2676,9 @@ export default {
 
   border-radius: 9px;
 
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
 
-  background: #F3EFF9;
+  background: var(--qb-surface-soft, #F3EFF9);
 
   font-size: 16px;
   font-weight: 700;
@@ -2703,7 +2694,7 @@ export default {
 .filter-title p{
   margin: 2px 0 0;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 10px;
 }
@@ -2714,9 +2705,9 @@ export default {
 
   border-radius: 999px;
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
-  background: #f8fafc;
+  background: var(--qb-canvas, #f8fafc);
 
   font-size: 10px;
   font-weight: 650;
@@ -2745,17 +2736,15 @@ export default {
   width: 100%;
   height: 40px;
 
-  border:
-    1px solid
-    #dce4ed;
+  border: 1px solid var(--qb-border, #e2e8f0);
 
   border-radius: 10px;
 
   outline: none;
 
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
 
-  background: #fbfcfe;
+  background: var(--qb-input, #f8f5fa);
 
   font-size: 10px;
 
@@ -2772,9 +2761,9 @@ export default {
 
 .search-wrapper input:focus,
 .select-wrapper select:focus {
-  border-color: #5A4FA8;
+  border-color: var(--qb-primary-text, #5A4FA8);
 
-  background: white;
+  background: var(--qb-input, #f8f5fa);
 
   box-shadow:
     0 0 0 3px
@@ -2789,7 +2778,7 @@ export default {
 
   transform: translateY(-50%);
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 14px;
 
@@ -2816,9 +2805,9 @@ export default {
 
   border-radius: 50%;
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
-  background: #e2e8f0;
+  background: var(--qb-surface-muted, #e2e8f0);
 
   font-size: 13px;
 
@@ -2842,7 +2831,7 @@ export default {
 
   transform: translateY(-50%);
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
   font-size: 11px;
 
@@ -2856,15 +2845,9 @@ export default {
 
   border-radius: 10px;
 
-  color: white;
+  color: var(--qb-on-brand);
 
-  background:
-    linear-gradient(
-      135deg,
-      #0891b2,
-      #453D89 55%,
-      #C8499A
-    );
+  background: var(--qb-brand-gradient);
 
   font-size: 10px;
   font-weight: 700;
@@ -2900,13 +2883,12 @@ export default {
 
   overflow: hidden;
 
-  border:
-    1px solid
+  border: 1px solid
     #e3e9f1;
 
   border-radius: 16px;
 
-  background: white;
+  background: var(--qb-surface, #ffffff);
 
   box-shadow:
     0 7px 22px
@@ -2925,15 +2907,14 @@ export default {
   padding:
     18px 19px;
 
-  border-bottom:
-    1px solid
-    #eef2f7;
+  border-bottom: 1px solid
+    var(--qb-border, #eef2f7);
 }
 
 .section-eyebrow{
   margin-bottom: 4px;
 
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
 
   font-size: 10px;
   font-weight: 800;
@@ -2944,7 +2925,7 @@ export default {
 .payments-header h2{
   margin: 0;
 
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 
   font-size: 14px;
   font-weight: 780;
@@ -2953,7 +2934,7 @@ export default {
 .payments-header p{
   margin: 3px 0 0;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 10px;
 }
@@ -2962,21 +2943,20 @@ export default {
   padding:
     7px 10px;
 
-  border:
-    1px solid
+  border: 1px solid
     #e5eaf1;
 
   border-radius: 9px;
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
-  background: #f8fafc;
+  background: var(--qb-canvas, #f8fafc);
 
   font-size: 10px;
 }
 
 .payment-count span {
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 
   font-weight: 800;
 }
@@ -3016,13 +2996,13 @@ export default {
 }
 
 .record-scroll::-webkit-scrollbar-thumb {
-  background: #c7cbe0;
+  background: var(--qb-surface-muted, #c7cbe0);
 
   border-radius: 999px;
 }
 
 .record-scroll::-webkit-scrollbar-thumb:hover {
-  background: #b0b5d2;
+  background: var(--qb-surface-muted, #b0b5d2);
 }
 
 /* Sticky header inside the payment table scroll container. */
@@ -3031,7 +3011,7 @@ export default {
   top: 0;
   z-index: 1;
 
-  background: #f8fafc;
+  background: var(--qb-canvas, #f8fafc);
 }
 
 .payments-table {
@@ -3048,9 +3028,9 @@ export default {
   padding:
     10px 14px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
-  background: #f8fafc;
+  background: var(--qb-canvas, #f8fafc);
 
   font-size: 10px;
   font-weight: 800;
@@ -3064,8 +3044,7 @@ export default {
   padding:
     13px 14px;
 
-  border-top:
-    1px solid
+  border-top: 1px solid
     #f0f3f7;
 
   vertical-align: middle;
@@ -3079,8 +3058,7 @@ export default {
 }
 
 .payments-table tbody tr:hover {
-  background:
-    #f8fbff;
+  background: #f8fbff;
 }
 
 .student-cell {
@@ -3106,7 +3084,7 @@ export default {
 
   border-radius: 9px;
 
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
 
   background:
     linear-gradient(
@@ -3130,7 +3108,7 @@ export default {
 
   max-width: 150px;
 
-  color: #1e293b;
+  color: var(--qb-text, #1e293b);
 
   font-size: 9px;
   font-weight: 700;
@@ -3145,13 +3123,13 @@ export default {
 
   margin-top: 2px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 10px;
 }
 
 .invoice-number{
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
 
   font-family:
     ui-monospace,
@@ -3169,7 +3147,7 @@ export default {
 
   overflow: hidden;
 
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
   text-overflow: ellipsis;
 
@@ -3177,7 +3155,7 @@ export default {
 }
 
 .amount{
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 
   font-size: 9px;
 }
@@ -3190,7 +3168,7 @@ export default {
 }
 
 .outstanding-amount{
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
   font-size: 9px;
 }
@@ -3257,7 +3235,7 @@ export default {
 }
 
 .date-value{
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 
   font-size: 10px;
 
@@ -3300,12 +3278,10 @@ export default {
 
   margin-bottom: 12px;
 
-  border:
-    3px solid
-    #e2e8f0;
+  border: 3px solid
+    var(--qb-border, #e2e8f0);
 
-  border-top-color:
-    #453D89;
+  border-top-color: var(--qb-primary-text, #453D89);
 
   border-radius: 50%;
 
@@ -3314,7 +3290,7 @@ export default {
 }
 
 .loading-state strong{
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
 
   font-size: 11px;
 }
@@ -3322,7 +3298,7 @@ export default {
 .loading-state p{
   margin: 4px 0 0;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 10px;
 }
@@ -3361,7 +3337,7 @@ export default {
 
   border-radius: 15px;
 
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
 
   background:
     linear-gradient(
@@ -3377,7 +3353,7 @@ export default {
 .empty-state h3{
   margin: 0;
 
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
 
   font-size: 12px;
 }
@@ -3386,7 +3362,7 @@ export default {
   margin:
     4px 0 12px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 10px;
 }
@@ -3399,9 +3375,9 @@ export default {
 
   border-radius: 8px;
 
-  color: #453D89;
+  color: var(--qb-primary-text, #453D89);
 
-  background: #F3EFF9;
+  background: var(--qb-surface-soft, #F3EFF9);
 
   font-size: 10px;
   font-weight: 700;
@@ -3426,7 +3402,7 @@ export default {
   padding:
     20px 0 4px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 10px;
 }
@@ -3437,7 +3413,7 @@ export default {
 
   border-radius: 50%;
 
-  background: #cbd5e1;
+  background: var(--qb-surface-muted, #cbd5e1);
 }
 
 
@@ -3457,7 +3433,7 @@ export default {
   padding:
     20px 0 4px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 12px;
 }
@@ -3468,7 +3444,7 @@ export default {
 
   border-radius: 50%;
 
-  background: #cbd5e1;
+  background: var(--qb-surface-muted, #cbd5e1);
 }
 
 
@@ -3485,11 +3461,6 @@ export default {
       28px 24px 22px;
   }
 
-  .summary-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-  }
-
   .filter-controls {
     grid-template-columns:
       minmax(0, 1fr)
@@ -3504,7 +3475,7 @@ export default {
    TABLET
 ========================================================= */
 
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
 
   .main-content {
     width: 100%;
@@ -3578,11 +3549,6 @@ export default {
 
   .refresh-button {
     width: 100%;
-  }
-
-  .summary-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
   }
 
   .summary-card {
@@ -3706,7 +3672,7 @@ export default {
     justify-content: space-between;
     gap: 10px;
     padding-bottom: 11px;
-    border-bottom: 1px solid #eef2f7;
+    border-bottom: 1px solid var(--qb-border, #eef2f7);
   }
 
   .payment-card .student-cell {
@@ -3732,13 +3698,13 @@ export default {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     padding: 11px 0;
-    border-bottom: 1px solid #eef2f7;
+    border-bottom: 1px solid var(--qb-border, #eef2f7);
   }
 
   .mobile-detail span, .money-item span {
     display: block;
     margin-bottom: 3px;
-    color: #94a3b8;
+    color: var(--qb-muted, #94a3b8);
     font-size: 6px;
     font-weight: 700;
     text-transform: uppercase;
@@ -3748,7 +3714,7 @@ export default {
   .mobile-detail strong {
     display: block;
     overflow: hidden;
-    color: #475569;
+    color: var(--qb-text-soft, #475569);
     font-size: 10px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -3759,7 +3725,7 @@ export default {
     grid-template-columns: 1.15fr 1fr 1fr;
     gap: 8px;
     padding: 11px 0;
-    border-bottom: 1px solid #eef2f7;
+    border-bottom: 1px solid var(--qb-border, #eef2f7);
   }
 
   .money-item {
@@ -3768,12 +3734,12 @@ export default {
 
   .money-item strong {
     display: block;
-    color: #475569;
+    color: var(--qb-text-soft, #475569);
     font-size: 9px;
   }
 
   .money-item.main strong {
-    color: #1E1B33;
+    color: var(--qb-text, #1E1B33);
     font-size: 11px;
   }
 
@@ -3794,12 +3760,12 @@ export default {
   }
 
   .payment-card-footer span {
-    color: #94a3b8;
+    color: var(--qb-muted, #94a3b8);
     font-size: 10px;
   }
 
   .payment-card-footer strong {
-    color: #475569;
+    color: var(--qb-text-soft, #475569);
     font-size: 10px;
   }
 
@@ -3838,7 +3804,7 @@ export default {
 
   .mobile-download-hint {
     margin: 6px 0 0;
-    color: #94a3b8;
+    color: var(--qb-muted, #94a3b8);
     font-size: 12px;
     text-align: center;
   }
@@ -4075,7 +4041,7 @@ export default {
 
   margin-top: 2px;
 
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 13px;
 }

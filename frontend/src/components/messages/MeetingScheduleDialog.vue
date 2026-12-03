@@ -300,9 +300,9 @@ export default {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid #e7dff8;
+  border: 1px solid var(--qb-border, #e7dff8);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 18px 48px rgba(69, 61, 137, 0.24);
 }
 .meeting-dialog-head {
@@ -321,13 +321,13 @@ export default {
   min-width: 0;
 }
 .meeting-dialog-title {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 16px;
   font-weight: 800;
 }
 .meeting-dialog-subtitle {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 10px;
   font-weight: 600;
 }
@@ -342,10 +342,10 @@ export default {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 18px;
   cursor: pointer;
 }
@@ -355,7 +355,7 @@ export default {
   gap: 5px;
   position: relative;
   margin-bottom: 12px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 11px;
   font-weight: 800;
 }
@@ -363,11 +363,11 @@ export default {
 .meeting-dialog-textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 9px;
   outline: none;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
 }
@@ -387,7 +387,7 @@ export default {
   position: absolute;
   right: 10px;
   top: 25px;
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
   font-size: 10px;
   font-weight: 700;
 }
@@ -396,7 +396,7 @@ export default {
   bottom: 7px;
 }
 .meeting-dialog-hint {
-  color: #7b718f;
+  color: var(--qb-muted, #7b718f);
   font-size: 10px;
   font-weight: 600;
 }
@@ -406,7 +406,7 @@ export default {
 .meeting-dialog-label {
   display: block;
   margin-bottom: 6px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 11px;
   font-weight: 800;
 }
@@ -419,10 +419,10 @@ export default {
   min-height: 34px;
   box-sizing: border-box;
   padding: 6px 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #475569;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text-soft, #475569);
   font-family: inherit;
   font-size: 11px;
   font-weight: 800;
@@ -437,7 +437,7 @@ export default {
   margin-top: 4px;
   padding: 7px 9px;
   border-radius: 8px;
-  background: #fff1f0;
+  background: var(--qb-danger-soft, #fff1f0);
   color: #b42318;
   font-size: 11px;
   line-height: 1.4;
@@ -450,7 +450,7 @@ export default {
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid #eee9f8;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 .meeting-dialog-cancel,
 .meeting-dialog-submit {
@@ -464,9 +464,9 @@ export default {
   cursor: pointer;
 }
 .meeting-dialog-cancel {
-  border: 1px solid #d7deea;
-  background: #ffffff;
-  color: #475569;
+  border: 1px solid var(--qb-border-strong, #d7deea);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text-soft, #475569);
 }
 .meeting-dialog-submit {
   border: 1px solid transparent;

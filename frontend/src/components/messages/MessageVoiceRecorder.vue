@@ -38,9 +38,12 @@ export default {
   box-sizing: border-box;
   margin-bottom: 6px;
   padding: 7px 9px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--qb-danger-border, #fecaca);
   border-radius: 10px;
   background: #fff5f5;
+}
+html[data-theme="dark"] .voice-recorder {
+  background: var(--qb-surface-muted, #2a2636);
 }
 .record-dot {
   width: 9px;
@@ -71,8 +74,8 @@ export default {
   cursor: pointer;
 }
 .record-cancel {
-  border: 1px solid #fecaca;
-  background: #fff1f0;
+  border: 1px solid var(--qb-danger-border, #fecaca);
+  background: var(--qb-danger-soft, #fff1f0);
   color: #b42318;
 }
 .record-send {

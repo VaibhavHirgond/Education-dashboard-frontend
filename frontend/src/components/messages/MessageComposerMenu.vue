@@ -61,9 +61,9 @@ export default {
   max-height: min(420px, calc(100dvh - 120px));
   box-sizing: border-box;
   padding: 6px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
   overflow-y: auto;
   overflow-x: hidden;
@@ -79,7 +79,7 @@ export default {
   border: none;
   border-radius: 10px;
   background: transparent;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -88,7 +88,7 @@ export default {
 }
 .composer-menu-item:hover,
 .composer-menu-item:focus-visible {
-  background: #f8f6ff;
+  background: var(--qb-surface-soft, #f8f6ff);
   outline: 2px solid #7c6ee6;
   outline-offset: 1px;
 }
@@ -103,8 +103,8 @@ export default {
 }
 .icon-emoji,
 .icon-poll {
-  color: #453d89;
-  background: #f1ecff;
+  color: var(--qb-primary-text, #453d89);
+  background: var(--qb-surface-soft, #f1ecff);
 }
 .icon-photo {
   color: #c026d3;
@@ -125,6 +125,24 @@ export default {
 .icon-contact {
   color: #0ea5a4;
   background: #e6faf8;
+}
+html[data-theme="dark"] .icon-poll {
+  background: rgba(69, 61, 137, 0.14);
+}
+html[data-theme="dark"] .icon-photo {
+  background: rgba(192, 38, 211, 0.14);
+}
+html[data-theme="dark"] .icon-camera {
+  background: rgba(5, 150, 105, 0.14);
+}
+html[data-theme="dark"] .icon-document {
+  background: rgba(37, 99, 235, 0.14);
+}
+html[data-theme="dark"] .icon-audio {
+  background: rgba(234, 88, 12, 0.14);
+}
+html[data-theme="dark"] .icon-contact {
+  background: rgba(14, 163, 164, 0.14);
 }
 @media (max-width: 600px) {
   .composer-menu {

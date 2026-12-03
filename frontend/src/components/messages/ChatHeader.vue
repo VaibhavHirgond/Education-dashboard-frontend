@@ -72,10 +72,10 @@
             </span>
           </span>
         </span>
-        <button type="button" class="round-icon-btn" v-bind:class="searchOpen ? 'round-icon-btn-active' : ''" aria-label="Search in chat" title="Search in chat" v-on:click="$emit('toggle-search')">
+        <button type="button" class="round-icon-btn chat-search-toggle" v-bind:class="searchOpen ? 'round-icon-btn-active' : ''" aria-label="Search in chat" title="Search in chat" v-on:click="$emit('toggle-search')">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </button>
-        <button type="button" class="round-icon-btn" aria-label="Chat information" title="Chat information" v-on:click="$emit('open-info')">
+        <button type="button" class="round-icon-btn chat-info-toggle" aria-label="Chat information" title="Chat information" v-on:click="$emit('open-info')">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/></svg>
         </button>
         <span class="chat-more">
@@ -83,6 +83,11 @@
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
           </button>
           <span v-if="moreOpen" class="chat-more-menu">
+            <button v-if="showVideoAction" type="button" class="chat-more-item chat-more-item-compact" v-on:click="runVideoAction">Video meeting</button>
+            <button v-if="canStartMeeting" type="button" class="chat-more-item chat-more-item-compact" v-on:click="runAudioAction">Audio meeting</button>
+            <button v-if="showMeetingsAction" type="button" class="chat-more-item chat-more-item-compact" v-on:click="runMeetingsAction">Meetings</button>
+            <button type="button" class="chat-more-item chat-more-item-compact" v-on:click="$emit('toggle-search')">Search in chat</button>
+            <button type="button" class="chat-more-item chat-more-item-compact" v-on:click="$emit('open-info')">Chat information</button>
             <button type="button" class="chat-more-item" v-bind:aria-label="archived ? 'Unarchive chat' : 'Archive chat'" v-on:click="$emit(archived ? 'unarchive' : 'archive')">{{ archived ? 'Unarchive chat' : 'Archive chat' }}</button>
             <button type="button" class="chat-more-item" aria-label="View members" v-on:click="$emit('open-members')">Members</button>
             <button type="button" class="chat-more-item" aria-label="Clear chat" v-on:click="$emit('delete-chat')">Delete chat</button>
@@ -323,21 +328,21 @@ export default {
   gap: 10px;
   box-sizing: border-box;
   padding: 10px 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #fcfbff 100%);
-  border-bottom: 1px solid #ece8f7;
+  background: var(--qb-surface, #ffffff);
+  border-bottom: 1px solid var(--qb-border, #e2e8f0);
 }
 .back-btn {
   display: none;
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 17px;
   cursor: pointer;
 }
@@ -397,10 +402,12 @@ export default {
   border: 2px solid #ffffff;
   border-radius: 50%;
   background: #eee9fb;
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
   font-size: 8px;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgba(69, 61, 137, 0.12);
+}
+html[data-theme="dark"] .member-avatar {
+  background: var(--qb-surface-muted, #2a2636);
 }
 .member-overflow {
   width: 26px;
@@ -411,8 +418,8 @@ export default {
   justify-content: center;
   border: 2px solid #ffffff;
   border-radius: 50%;
-  background: #f8f6ff;
-  color: #7c6ee6;
+  background: var(--qb-surface-soft, #f8f6ff);
+  color: var(--qb-brand-violet, #7c6ee6);
   font-size: 8px;
   font-weight: 800;
 }
@@ -425,7 +432,7 @@ export default {
 .chat-title {
   font-size: 14px;
   font-weight: 800;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -433,7 +440,7 @@ export default {
 .chat-meta {
   margin-top: 2px;
   font-size: 10px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -454,21 +461,21 @@ export default {
   padding: 3px;
   border: 1px solid #ebe6f7;
   border-radius: 999px;
-  background: #faf9fe;
+  background: var(--qb-surface-soft, #faf9fe);
 }
 .round-icon-btn {
   position: relative;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   cursor: pointer;
 }
 .round-icon-btn::before {
@@ -479,14 +486,17 @@ export default {
 }
 .round-icon-btn:hover,
 .round-icon-btn:focus-visible {
-  background: #f8f6ff;
-  border-color: #d8cef4;
+  background: var(--qb-surface-soft, #f8f6ff);
+  border-color: var(--qb-border-accent, #d8cef4);
   outline: none;
 }
 .round-icon-btn-active {
   background: linear-gradient(105deg, #453D89, #C8499A);
   color: #ffffff;
   border-color: transparent;
+}
+html[data-theme="dark"] .round-icon-btn-active {
+  background: linear-gradient(105deg, #5b4aa8, #b04a99);
 }
 .round-icon-btn:focus-visible,
 .chat-search-btn:focus-visible,
@@ -511,10 +521,10 @@ export default {
   min-height: 38px;
   box-sizing: border-box;
   padding: 0 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-family: inherit;
   font-size: 11px;
   font-weight: 800;
@@ -528,9 +538,9 @@ export default {
   min-width: 150px;
   box-sizing: border-box;
   padding: 5px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 10px 24px rgba(69, 61, 137, 0.14);
 }
 .chat-call-menu button {
@@ -540,8 +550,8 @@ export default {
   padding: 8px 10px;
   border: none;
   border-radius: 8px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -550,8 +560,8 @@ export default {
 }
 .chat-call-menu button:hover,
 .chat-call-menu button:focus-visible {
-  background: #f8f6ff;
-  color: #453d89;
+  background: var(--qb-surface-soft, #f8f6ff);
+  color: var(--qb-primary-text, #453d89);
 }
 .chat-more {
   position: relative;
@@ -566,9 +576,9 @@ export default {
   max-height: min(360px, calc(100dvh - 70px));
   box-sizing: border-box;
   padding: 5px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 10px 24px rgba(69, 61, 137, 0.14);
   overflow-y: auto;
   overflow-x: hidden;
@@ -580,8 +590,8 @@ export default {
   padding: 8px 10px;
   border: none;
   border-radius: 8px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -589,14 +599,14 @@ export default {
   cursor: pointer;
 }
 .chat-more-item:hover {
-  background: #f8f6ff;
-  color: #453d89;
+  background: var(--qb-surface-soft, #f8f6ff);
+  color: var(--qb-primary-text, #453d89);
 }
 .chat-more-item-danger {
   color: #b42318;
 }
 .chat-more-item-danger:hover {
-  background: #fff1f0;
+  background: var(--qb-danger-soft, #fff1f0);
   color: #b42318;
 }
 .chat-search-bar {
@@ -624,10 +634,10 @@ export default {
   height: 34px;
   box-sizing: border-box;
   padding: 0 10px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 999px;
-  background: #fcfbff;
-  color: #1f2937;
+  background: var(--qb-surface-soft, #fcfbff);
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
   outline: none;
@@ -637,7 +647,7 @@ export default {
 }
 .chat-search-count {
   flex: 0 0 auto;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
@@ -647,10 +657,10 @@ export default {
   width: 30px;
   height: 30px;
   box-sizing: border-box;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 14px;
   cursor: pointer;
 }
@@ -665,6 +675,14 @@ export default {
 }
 .msg-match-current {
   background: #e7d5ff;
+  box-shadow: 0 0 0 2px #7c6ee6;
+}
+html[data-theme="dark"] .msg-match {
+  background: var(--qb-surface-muted, #2a2636);
+  box-shadow: 0 0 0 2px var(--qb-surface-muted, #2a2636);
+}
+html[data-theme="dark"] .msg-match-current {
+  background: var(--qb-surface-muted, #2a2636);
   box-shadow: 0 0 0 2px #7c6ee6;
 }
 @media (max-width: 768px) {
@@ -698,18 +716,32 @@ export default {
     z-index: 5;
     height: 44px;
     padding: 0 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--qb-border, #e2e8f0);
     border-radius: 14px;
-    background: #ffffff;
+    background: var(--qb-surface, #ffffff);
     box-shadow: 0 8px 20px rgba(69, 61, 137, 0.14);
   }
 }
+.chat-more-item-compact {
+  display: none;
+}
 @media (max-width: 480px) {
+  .chat-avatar {
+    display: none;
+  }
+  .chat-call,
+  .chat-search-toggle,
+  .chat-info-toggle {
+    display: none;
+  }
+  .chat-more-item-compact {
+    display: block;
+  }
   .chat-call-desktop {
     display: none;
   }
   .chat-call-compact {
-    display: inline-flex;
+    display: none;
   }
   .chat-call-compact-btn {
     min-height: 40px;

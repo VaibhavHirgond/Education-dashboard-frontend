@@ -331,9 +331,9 @@ export default {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 16px;
-  border: 1px solid #e7dff8;
+  border: 1px solid var(--qb-border, #e7dff8);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 18px 48px rgba(69, 61, 137, 0.24);
 }
 .member-picker-body {
@@ -351,23 +351,23 @@ export default {
   flex-direction: column;
 }
 .picker-title {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 15px;
   font-weight: 800;
 }
 .picker-sub {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 11px;
 }
 .picker-close {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 18px;
   cursor: pointer;
 }
@@ -378,12 +378,12 @@ export default {
   width: 100%;
   box-sizing: border-box;
   padding: 0 10px;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 9px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 .picker-search-icon {
-  color: #7c6ee6;
+  color: var(--qb-brand-violet, #7c6ee6);
   font-size: 15px;
 }
 .picker-search {
@@ -393,7 +393,7 @@ export default {
   border: none;
   outline: none;
   background: transparent;
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
 }
@@ -406,10 +406,10 @@ export default {
   min-height: 24px;
   box-sizing: border-box;
   padding: 3px 9px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #64748b;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-muted, #64748b);
   font-family: inherit;
   font-size: 10px;
   font-weight: 800;
@@ -424,8 +424,8 @@ export default {
 .picker-state {
   padding: 8px 10px;
   border-radius: 9px;
-  background: #faf8ff;
-  color: #64748b;
+  background: var(--qb-surface-soft, #faf8ff);
+  color: var(--qb-muted, #64748b);
   font-size: 11px;
   word-break: break-word;
 }
@@ -444,17 +444,17 @@ export default {
   max-width: 100%;
   box-sizing: border-box;
   padding: 4px 8px;
-  border: 1px solid #d8cef4;
+  border: 1px solid var(--qb-border-accent, #d8cef4);
   border-radius: 999px;
-  background: #f8f6ff;
-  color: #453d89;
+  background: var(--qb-surface-soft, #f8f6ff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 10px;
   font-weight: 800;
   word-break: break-word;
 }
 .picker-chip-fixed {
-  border-color: #e7dff8;
-  background: #f4f1ff;
+  border-color: var(--qb-border, #e7dff8);
+  background: var(--qb-surface-soft, #f4f1ff);
 }
 .picker-chip-remove {
   flex: 0 0 auto;
@@ -467,10 +467,13 @@ export default {
   border: none;
   border-radius: 50%;
   background: #e7dff8;
-  color: #453d89;
+  color: var(--qb-primary-text, #453d89);
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
+}
+html[data-theme="dark"] .picker-chip-remove {
+  background: var(--qb-surface-muted, #2a2636);
 }
 .picker-results {
   display: flex;
@@ -489,15 +492,15 @@ export default {
   padding: 7px 8px;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   text-align: left;
   cursor: pointer;
 }
 .picker-row:hover,
 .picker-row:focus-visible {
-  border-color: #e7dff8;
-  background: #f8f6ff;
+  border-color: var(--qb-border, #e7dff8);
+  background: var(--qb-surface-soft, #f8f6ff);
   outline: none;
 }
 .picker-row:disabled {
@@ -523,7 +526,7 @@ export default {
   flex-direction: column;
 }
 .picker-row-name {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
@@ -531,7 +534,7 @@ export default {
   text-overflow: ellipsis;
 }
 .picker-row-sub {
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 10px;
   white-space: nowrap;
   overflow: hidden;
@@ -540,7 +543,7 @@ export default {
 .picker-row-tag,
 .picker-row-mark {
   flex: 0 0 auto;
-  color: #7c6ee6;
+  color: var(--qb-brand-violet, #7c6ee6);
   font-size: 10px;
   font-weight: 800;
 }
@@ -562,9 +565,9 @@ export default {
   cursor: pointer;
 }
 .picker-cancel {
-  border: 1px solid #d7deea;
-  background: #ffffff;
-  color: #475569;
+  border: 1px solid var(--qb-border-strong, #d7deea);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text-soft, #475569);
 }
 .picker-submit {
   border: 1px solid transparent;

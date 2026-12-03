@@ -146,14 +146,14 @@ export default {
   justify-content: center;
   padding: 24px;
   background: linear-gradient(135deg, #f8fbff 0%, #edf4ff 100%);
-  color: #1E1B33;
+  color: var(--qb-text, #1E1B33);
 }
 
 .auth-panel {
   width: min(100%, 980px);
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  background: #fff;
+  background: var(--qb-surface, #fff);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 24px;
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
@@ -199,7 +199,7 @@ export default {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
 }
 
 .auth-card h2{
@@ -209,7 +209,7 @@ export default {
 
 .subtext {
   margin: 10px 0 22px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   line-height: 1.6;
 }
 
@@ -228,7 +228,7 @@ export default {
 .field-group label {
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
 }
 
 .field-group input{
@@ -239,8 +239,8 @@ export default {
   border-radius: 12px;
   padding: 0 14px;
   font-size: 14px;
-  background: #f8fafc;
-  color: #1E1B33;
+  background: var(--qb-canvas, #f8fafc);
+  color: var(--qb-text, #1E1B33);
 }
 
 .field-group input:focus {
@@ -295,7 +295,7 @@ export default {
 
 .alert p {
   margin: 0;
-  color: #334155;
+  color: var(--qb-text-soft, #334155);
   font-size: 13px;
   line-height: 1.5;
 }

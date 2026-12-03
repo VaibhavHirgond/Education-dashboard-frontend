@@ -45,11 +45,12 @@
           />
         </div>
         <div v-if="error || localError" class="new-group-error">{{ error || localError }}</div>
+        <div class="new-group-actions">
+          <button type="button" class="new-group-cancel" v-on:click="$emit('cancel')">Cancel</button>
+          <button type="button" class="new-group-submit" v-bind:disabled="busy" v-on:click="submit">{{ busy ? 'Creating...' : 'Create' }}</button>
+        </div>
       </div>
-      <div class="new-group-actions">
-        <button type="button" class="new-group-cancel" v-on:click="$emit('cancel')">Cancel</button>
-        <button type="button" class="new-group-submit" v-bind:disabled="busy" v-on:click="submit">{{ busy ? 'Creating...' : 'Create' }}</button>
-      </div>
+      <button type="button" class="new-group-close" aria-label="Close new group dialog" v-on:click="$emit('cancel')">×</button>
     </section>
   </div>
 </template>
@@ -159,9 +160,9 @@ export default {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid #e7dff8;
+  border: 1px solid var(--qb-border, #e7dff8);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   box-shadow: 0 18px 48px rgba(69, 61, 137, 0.24);
 }
 .new-group-head {
@@ -180,13 +181,13 @@ export default {
   min-width: 0;
 }
 .new-group-title {
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 16px;
   font-weight: 800;
 }
 .new-group-subtitle {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
   font-size: 10px;
   font-weight: 600;
 }
@@ -196,15 +197,27 @@ export default {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 14px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qb-scrollbar-thumb, #c9bbd6) var(--qb-scrollbar-track, #f8f5fa);
+}
+.new-group-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.new-group-scroll::-webkit-scrollbar-track {
+  background: var(--qb-scrollbar-track, #f8f5fa);
+}
+.new-group-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--qb-scrollbar-thumb, #c9bbd6);
 }
 .new-group-close {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-size: 18px;
   cursor: pointer;
 }
@@ -214,7 +227,7 @@ export default {
   gap: 5px;
   position: relative;
   margin-bottom: 10px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 11px;
   font-weight: 800;
 }
@@ -222,11 +235,11 @@ export default {
 .new-group-textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #d7deea;
+  border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 9px;
   outline: none;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
   font-family: inherit;
   font-size: 12px;
 }
@@ -246,7 +259,7 @@ export default {
   position: absolute;
   right: 10px;
   top: 25px;
-  color: #94a3b8;
+  color: var(--qb-muted, #94a3b8);
   font-size: 10px;
   font-weight: 700;
 }
@@ -264,7 +277,7 @@ export default {
 .new-group-label {
   display: block;
   margin-bottom: 6px;
-  color: #475569;
+  color: var(--qb-text-soft, #475569);
   font-size: 11px;
   font-weight: 800;
 }
@@ -272,19 +285,17 @@ export default {
   margin-top: 10px;
   padding: 7px 9px;
   border-radius: 8px;
-  background: #fff1f0;
+  background: var(--qb-danger-soft, #fff1f0);
   color: #b42318;
   font-size: 11px;
   word-break: break-word;
 }
 .new-group-actions {
-  flex: 0 0 auto;
+  margin-top: 12px;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 12px 16px;
-  border-top: 1px solid #eee9f8;
-  background: #ffffff;
+  padding: 12px 0;
 }
 .new-group-cancel,
 .new-group-submit {
@@ -298,9 +309,9 @@ export default {
   cursor: pointer;
 }
 .new-group-cancel {
-  border: 1px solid #d7deea;
-  background: #ffffff;
-  color: #475569;
+  border: 1px solid var(--qb-border-strong, #d7deea);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text-soft, #475569);
 }
 .new-group-submit {
   border: 1px solid transparent;
@@ -337,7 +348,7 @@ export default {
     padding: 12px 14px;
   }
   .new-group-actions {
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    padding: 10px 0;
   }
 }
 </style>

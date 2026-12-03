@@ -1,9 +1,8 @@
 <template>
   <div class="app-shell">
-    <Sidebar />
     <main class="main-content">
       <!-- HEADER -->
-      <section class="page-header">
+      <section class="page-header page-top-safe">
         <div>
           <div class="breadcrumb">
             Education
@@ -1002,7 +1001,6 @@
 </template>
 
 <script setup>
-import Sidebar from '@/components/Sidebar.vue'
 import {
   ref,
   computed,
@@ -1612,7 +1610,7 @@ const donutStyle = computed(() => {
   if (!total) {
     return {
       background:
-        'conic-gradient(#e9e7f7 0deg 360deg)'
+        'conic-gradient(var(--qb-surface-muted, #e9e7f7) 0deg 360deg)'
     }
   }
   const presentDegrees =
@@ -2300,7 +2298,7 @@ onBeforeUnmount(() => {
 
 
 
-  background: #f6f7fb;
+  background: var(--qb-canvas, #f6f7fb);
 
 
 
@@ -2308,7 +2306,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #20213a;
+  color: var(--qb-text, #20213a);
 
 
 
@@ -2676,7 +2674,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #9999aa;
+  color: var(--qb-muted, #9999aa);
 
 
 
@@ -2716,7 +2714,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #c4c4d0;
+  color: var(--qb-muted, #c4c4d0);
 
 
 
@@ -2812,7 +2810,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #20213a;
+  color: var(--qb-text, #20213a);
 
 
 
@@ -2868,7 +2866,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #8d8ea1;
+  color: var(--qb-muted, #8d8ea1);
 
 
 
@@ -3012,7 +3010,7 @@ onBeforeUnmount(() => {
 
 
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 
 
 
@@ -3532,7 +3530,7 @@ onBeforeUnmount(() => {
 
 
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 
 
 
@@ -3548,7 +3546,7 @@ onBeforeUnmount(() => {
 
 
 
-  border: 1px solid #ecebf3;
+  border: 1px solid var(--qb-border, #ecebf3);
 
 
 
@@ -3804,7 +3802,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #5b5ce2;
+  color: var(--qb-primary-text, #5b5ce2);
 
 
 
@@ -3988,7 +3986,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #85869b;
+  color: var(--qb-muted, #85869b);
 
 
 
@@ -4068,7 +4066,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #252640;
+  color: var(--qb-text, #252640);
 
 
 
@@ -4196,7 +4194,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #a0a0b0;
+  color: var(--qb-muted, #a0a0b0);
 
 
 
@@ -4604,7 +4602,7 @@ onBeforeUnmount(() => {
 
 
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 
 
 
@@ -4620,7 +4618,7 @@ onBeforeUnmount(() => {
 
 
 
-  border: 1px solid #ecebf3;
+  border: 1px solid var(--qb-border, #ecebf3);
 
 
 
@@ -4812,7 +4810,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #8889a0;
+  color: var(--qb-muted, #8889a0);
 
 
 
@@ -4868,7 +4866,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #27283f;
+  color: var(--qb-text, #27283f);
 
 
 
@@ -4948,7 +4946,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #9999a9;
+  color: var(--qb-muted, #9999a9);
 
 
 
@@ -5060,7 +5058,7 @@ onBeforeUnmount(() => {
 
 
 
-  background: #f4f4fc;
+  background: var(--qb-surface-soft, #f4f4fc);
 
 
 
@@ -5492,7 +5490,7 @@ onBeforeUnmount(() => {
 
 
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 
 
 
@@ -5628,7 +5626,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #292a43;
+  color: var(--qb-text, #292a43);
 
 
 
@@ -5708,7 +5706,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #9999aa;
+  color: var(--qb-muted, #9999aa);
 
 
 
@@ -5852,7 +5850,7 @@ onBeforeUnmount(() => {
 
 
 
-  border-bottom: 1px solid #f0eff5;
+  border-bottom: 1px solid var(--qb-border, #f0eff5);
 
 
 
@@ -5980,7 +5978,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #77788d;
+  color: var(--qb-muted, #77788d);
 
 
 
@@ -6020,7 +6018,7 @@ onBeforeUnmount(() => {
 
 
 
-  color: #34354d;
+  color: var(--qb-text, #34354d);
 
 
 
@@ -6324,7 +6322,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   padding: 7px 10px;
   border-radius: 8px;
-  background: #f4f4fc;
+  background: var(--qb-surface-soft, #f4f4fc);
   color: #6768a4;
   font-size: 10px;
   font-weight: 700;
@@ -6348,12 +6346,12 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 16px;
   padding: 14px;
-  border: 1px solid #efeff5;
+  border: 1px solid var(--qb-border, #efeff5);
   border-radius: 13px;
-  background: #fbfbfe;
+  background: var(--qb-surface-soft, #fbfbfe);
 }
 
-.student-list-item:hover { background: #f8f8ff; border-color: #e5e4f4; }
+.student-list-item:hover { background: var(--qb-surface-soft, #f8f8ff); border-color: #e5e4f4; }
 
 .student-info { display: flex; align-items: center; gap: 11px; min-width: 0; }
 
@@ -6366,31 +6364,31 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   border-radius: 12px;
   background: linear-gradient(135deg, #EDEBFA, #F3EFF9);
-  color: #5b5ce2;
+  color: var(--qb-primary-text, #5b5ce2);
   font-size: 12px;
   font-weight: 800;
 }
 
 .student-details { min-width: 0; display: flex; flex-direction: column; }
-.student-details h3{ margin: 0; color: #303149; font-size: 12px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
-.student-details span{ margin-top: 3px; color: #6b6b80; font-size: 11px; overflow-wrap: anywhere; }
+.student-details h3{ margin: 0; color: var(--qb-text, #303149); font-size: 12px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.student-details span{ margin-top: 3px; color: var(--qb-muted, #6b6b80); font-size: 11px; overflow-wrap: anywhere; }
 
 .student-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; min-width: 0; }
 .student-meta > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.student-meta span{ color: #6b6b80; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; }
-.student-meta strong{ color: #3a3a52; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.student-meta span{ color: var(--qb-muted, #6b6b80); font-size: 10px; text-transform: uppercase; letter-spacing: .4px; }
+.student-meta strong{ color: var(--qb-text, #3a3a52); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
 
 .student-attendance { display: grid; grid-template-columns: repeat(4,auto); align-items: center; gap: 8px; }
 .student-stat,.student-rate { min-width: 42px; padding: 7px 8px; border-radius: 8px; text-align: center; }
 .student-stat { display: flex; flex-direction: column; gap: 2px; }
 .student-stat span,.student-rate span{ font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .25px; }
 .student-stat strong,.student-rate strong{ font-size: 12px; font-weight: 800; }
-.present-stat { background:#eaf8f1; color:#258f5e; }
-.absent-stat { background:#ffeded; color:#d64a4a; }
-.leave-stat { background:#fff4df; color:#c88411; }
-.student-rate { background:#eeeeff; color:#5b5ce2; display:flex; flex-direction:column; gap:2px; }
+.present-stat { background: #eaf8f1; color: #258f5e; }
+.absent-stat { background: #ffeded; color: #d64a4a; }
+.leave-stat { background: #fff4df; color: #c88411; }
+.student-rate { background: var(--qb-surface-soft, #eeeeff); color: var(--qb-primary-text, #5b5ce2); display:flex; flex-direction:column; gap:2px; }
 
-.empty-small{ padding: 30px 24px; color:#9a9aaa; font-size: 11px; text-align:center; }
+.empty-small{ padding: 30px 24px; color: var(--qb-muted, #9a9aaa); font-size: 11px; text-align:center; }
 
 /* =========================================================
 
@@ -6525,7 +6523,7 @@ onBeforeUnmount(() => {
 
 
 
-  border-top: 1px solid #efeff4;
+  border-top: 1px solid var(--qb-border, #efeff4);
 
 
 
@@ -6556,13 +6554,13 @@ onBeforeUnmount(() => {
 }
 
 .record-scroll::-webkit-scrollbar-thumb {
-  background: #c7cbe0;
+  background: var(--qb-surface-muted, #c7cbe0);
 
   border-radius: 999px;
 }
 
 .record-scroll::-webkit-scrollbar-thumb:hover {
-  background: #b0b5d2;
+  background: var(--qb-surface-muted, #b0b5d2);
 }
 
 /* Sticky header inside the scroll container. */
@@ -6571,7 +6569,7 @@ onBeforeUnmount(() => {
   top: 0;
   z-index: 1;
 
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 
 
@@ -6676,7 +6674,7 @@ thead {
 
 
 
-  background: #fafafd;
+  background: var(--qb-surface-soft, #fafafd);
 
 
 
@@ -6732,7 +6730,7 @@ th{
 
 
 
-  color: #9999aa;
+  color: var(--qb-muted, #9999aa);
 
 
 
@@ -6844,7 +6842,7 @@ td {
 
 
 
-  border-top: 1px solid #f0eff5;
+  border-top: 1px solid var(--qb-border, #f0eff5);
 
 
 
@@ -6940,7 +6938,7 @@ tbody tr:hover {
 
 
 
-  background: #fafaff;
+  background: var(--qb-surface-soft, #fafaff);
 
 
 
@@ -7092,7 +7090,7 @@ tbody tr:hover {
 
 
 
-  color: #34354c;
+  color: var(--qb-text, #34354c);
 
 
 
@@ -7164,7 +7162,7 @@ tbody tr:hover {
 
 
 
-  color: #a1a1b0;
+  color: var(--qb-muted, #a1a1b0);
 
 
 
@@ -7348,7 +7346,7 @@ tbody tr:hover {
 
 
 
-  background: #eeeeff;
+  background: var(--qb-surface-soft, #eeeeff);
 
 
 
@@ -7492,7 +7490,7 @@ tbody tr:hover {
 
 
 
-  color: #383950;
+  color: var(--qb-text, #383950);
 
 
 
@@ -7572,7 +7570,7 @@ tbody tr:hover {
 
 
 
-  color: #a0a0af;
+  color: var(--qb-muted, #a0a0af);
 
 
 
@@ -7668,7 +7666,7 @@ tbody tr:hover {
 
 
 
-  color: #55566d;
+  color: var(--qb-text, #55566d);
 
 
 
@@ -7780,7 +7778,7 @@ tbody tr:hover {
 
 
 
-  color: #aaaaba;
+  color: var(--qb-muted, #aaaaba);
 
 
 
@@ -8236,7 +8234,7 @@ tbody tr:hover {
 
 
 
-  border-top: 1px solid #efeff4;
+  border-top: 1px solid var(--qb-border, #efeff4);
 
 
 
@@ -8252,7 +8250,7 @@ tbody tr:hover {
 
 
 
-  color: #9696a8;
+  color: var(--qb-muted, #9696a8);
 
 
 
@@ -8340,7 +8338,7 @@ tbody tr:hover {
 
 
 
-  border-top-color: #5b5ce2;
+  border-top-color: var(--qb-primary-text, #5b5ce2);
 
 
 
@@ -8460,7 +8458,7 @@ tbody tr:hover {
 
 
 
-  border-top: 1px solid #efeff4;
+  border-top: 1px solid var(--qb-border, #efeff4);
 
 
 
@@ -8604,7 +8602,7 @@ tbody tr:hover {
 
 
 
-  background: #eeeeff;
+  background: var(--qb-surface-soft, #eeeeff);
 
 
 
@@ -8620,7 +8618,7 @@ tbody tr:hover {
 
 
 
-  color: #5b5ce2;
+  color: var(--qb-primary-text, #5b5ce2);
 
 
 
@@ -8700,7 +8698,7 @@ tbody tr:hover {
 
 
 
-  color: #45465e;
+  color: var(--qb-text, #45465e);
 
 
 
@@ -8788,7 +8786,7 @@ tbody tr:hover {
 
 
 
-  color: #9999aa;
+  color: var(--qb-muted, #9999aa);
 
 
 
@@ -11447,14 +11445,14 @@ tbody tr:hover {
     grid-template-columns: 1fr;
     gap: 8px;
     padding-top: 10px;
-    border-top: 1px solid #f0eff5;
+    border-top: 1px solid var(--qb-border, #f0eff5);
   }
 
   .student-attendance {
     grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 6px;
     padding-top: 10px;
-    border-top: 1px solid #f0eff5;
+    border-top: 1px solid var(--qb-border, #f0eff5);
   }
 
   .student-stat,.student-rate { min-width:0; padding:7px 4px; }
@@ -11616,7 +11614,7 @@ tbody tr:hover {
 
 
 
-    border-top: 1px solid #efeff4;
+    border-top: 1px solid var(--qb-border, #efeff4);
 
 
 
@@ -11672,7 +11670,7 @@ tbody tr:hover {
 
 
 
-    border-bottom: 1px solid #efeff4;
+    border-bottom: 1px solid var(--qb-border, #efeff4);
 
 
 
@@ -11873,13 +11871,13 @@ tbody tr:hover {
 
 
 .record-top strong {
-    color: #36374f;
+    color: var(--qb-text, #36374f);
     font-size: 11px;
   }
 
   .record-top span {
     margin-top: 3px;
-    color: #a0a0af;
+    color: var(--qb-muted, #a0a0af);
     font-size: 10px;
   }  .mobile-student {
 
@@ -12017,7 +12015,7 @@ tbody tr:hover {
 
 
 
-    border-top: 1px solid #f0eff5;
+    border-top: 1px solid var(--qb-border, #f0eff5);
 
 
 
@@ -12106,13 +12104,13 @@ tbody tr:hover {
 
 
 .mobile-meta span {
-    color: #a0a0af;
+    color: var(--qb-muted, #a0a0af);
     font-size: 10px;
   }
 
   .mobile-meta strong {
     margin-top: 3px;
-    color: #55566c;
+    color: var(--qb-text, #55566c);
     font-size: 10px;
     overflow-wrap: anywhere;
   }  .backend-status {
@@ -12929,8 +12927,8 @@ tbody tr:hover {
 ===================================================== */
 
 .filter-panel {
-  background: #fff;
-  border: 1px solid #e8e6f0;
+  background: var(--qb-surface, #fff);
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 16px;
   padding: 20px 22px;
   margin-bottom: 24px;
@@ -12947,25 +12945,25 @@ tbody tr:hover {
 .filter-panel .filter-header h2 {
   font-size: 16px;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--qb-text, #1a1a2e);
   margin: 4px 0 2px;
 }
 
 .filter-panel .filter-header p {
   font-size: 13px;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
 }
 
 .clear-filter-btn {
   padding: 8px 14px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 10px;
-  background: #f8f7fc;
-  color: #5b5ce2;
+  background: var(--qb-surface-soft, #f8f7fc);
+  color: var(--qb-primary-text, #5b5ce2);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease;
   white-space: nowrap;
 }
 
@@ -12992,7 +12990,7 @@ tbody tr:hover {
 .filter-field > span {
   font-size: 13px;
   font-weight: 600;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -13000,19 +12998,19 @@ tbody tr:hover {
 .filter-field input,
 .filter-field select {
   padding: 9px 12px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 10px;
-  background: #f8f7fc;
+  background: var(--qb-surface-soft, #f8f7fc);
   font-size: 13px;
-  color: #1a1a2e;
-  transition: all 0.15s ease;
+  color: var(--qb-text, #1a1a2e);
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .filter-field input:focus,
 .filter-field select:focus {
   outline: none;
-  border-color: #5b5ce2;
-  background: #fff;
+  border-color: var(--qb-primary-text, #5b5ce2);
+  background: var(--qb-surface, #fff);
   box-shadow: 0 0 0 3px rgba(91, 92, 226, 0.12);
 }
 
@@ -13021,11 +13019,11 @@ tbody tr:hover {
   padding-top: 12px;
   border-top: 1px solid #f0eef8;
   font-size: 13px;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
 }
 
 .filter-footer strong {
-  color: #1a1a2e;
+  color: var(--qb-text, #1a1a2e);
 }
 
 .header-actions {
@@ -13052,9 +13050,10 @@ tbody tr:hover {
 .calendar-panel .panel-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   margin-bottom: 18px;
+  flex-wrap: nowrap;
 }
 
 .calendar-nav {
@@ -13065,14 +13064,14 @@ tbody tr:hover {
 .calendar-nav button {
   width: 34px;
   height: 34px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 9px;
-  background: #f8f7fc;
-  color: #453D89;
+  background: var(--qb-surface-soft, #f8f7fc);
+  color: var(--qb-primary-text, #453D89);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .calendar-nav button:hover {
@@ -13092,7 +13091,7 @@ tbody tr:hover {
   text-align: center;
   font-size: 11px;
   font-weight: 600;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -13111,15 +13110,15 @@ tbody tr:hover {
   width: 100%;
   min-width: 0;
   min-height: 64px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 10px;
   padding: 6px 5px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 5px;
-  background: #fafafd;
-  color: #1a1a2e;
+  background: var(--qb-surface-soft, #fafafd);
+  color: var(--qb-text, #1a1a2e);
   font: inherit;
   text-align: left;
 }
@@ -13135,12 +13134,12 @@ button.calendar-cell:hover {
 }
 
 button.calendar-cell:focus-visible {
-  outline: 2px solid #453D89;
+  outline: 2px solid var(--qb-primary, #453D89);
   outline-offset: 1px;
 }
 
 .calendar-cell.is-selected {
-  border-color: #453D89;
+  border-color: var(--qb-primary-text, #453D89);
   box-shadow: 0 0 0 2px rgba(69, 61, 137, 0.18);
 }
 
@@ -13154,7 +13153,7 @@ button.calendar-cell:focus-visible {
   align-self: flex-start;
   font-size: 13px;
   line-height: 1.1;
-  color: #1a1a2e;
+  color: var(--qb-text, #1a1a2e);
 }
 
 .calendar-indicators {
@@ -13197,8 +13196,8 @@ button.calendar-cell:focus-visible {
 }
 
 .calendar-cell.is-absent {
-  background: #fef2f2;
-  border-color: #fecaca;
+  background: var(--qb-danger-soft, #fef2f2);
+  border-color: var(--qb-danger-border, #fecaca);
 }
 
 .calendar-cell.is-leave {
@@ -13264,7 +13263,7 @@ button.calendar-cell:focus-visible {
 .calendar-holiday-note {
   margin: 10px 0 0;
   font-size: 13px;
-  color: #8b8ba7;
+  color: var(--qb-muted, #8b8ba7);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -13275,7 +13274,7 @@ button.calendar-cell:focus-visible {
   gap: 8px 14px;
   margin-top: 14px;
   font-size: 13px;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
   min-width: 0;
 }
 
@@ -13326,7 +13325,7 @@ button.calendar-cell:focus-visible {
   padding: 14px;
   border: 1px solid #e5e1f3;
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
 }
 
 .calendar-details-header {
@@ -13339,7 +13338,7 @@ button.calendar-cell:focus-visible {
 
 .calendar-details-header h3 {
   margin: 0;
-  color: #1a1a2e;
+  color: var(--qb-text, #1a1a2e);
   font-size: 15px;
 }
 
@@ -13350,10 +13349,10 @@ button.calendar-cell:focus-visible {
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 9px;
-  color: #453D89;
-  background: #f8f7fc;
+  color: var(--qb-primary-text, #453D89);
+  background: var(--qb-surface-soft, #f8f7fc);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -13367,9 +13366,9 @@ button.calendar-cell:focus-visible {
 .calendar-event-detail {
   min-width: 0;
   padding: 12px;
-  border: 1px solid #eeedf4;
+  border: 1px solid var(--qb-border, #eeedf4);
   border-radius: 10px;
-  background: #fafafd;
+  background: var(--qb-surface-soft, #fafafd);
 }
 
 .calendar-event-type {
@@ -13407,8 +13406,8 @@ button.calendar-cell:focus-visible {
 }
 
 .calendar-event-type.event-none {
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--qb-text-soft, #475569);
+  background: var(--qb-surface-muted, #f1f5f9);
 }
 
 .calendar-event-detail p {
@@ -13431,14 +13430,14 @@ button.calendar-cell:focus-visible {
 }
 
 .calendar-event-detail dt {
-  color: #73738a;
+  color: var(--qb-muted, #73738a);
   font-size: 10px;
   font-weight: 700;
 }
 
 .calendar-event-detail dd {
   margin: 2px 0 0;
-  color: #29283f;
+  color: var(--qb-text, #29283f);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -13478,13 +13477,13 @@ button.calendar-cell:focus-visible {
 }
 
 .leave-list::-webkit-scrollbar-thumb {
-  background: #c7cbe0;
+  background: var(--qb-surface-muted, #c7cbe0);
 
   border-radius: 999px;
 }
 
 .leave-list::-webkit-scrollbar-thumb:hover {
-  background: #b0b5d2;
+  background: var(--qb-surface-muted, #b0b5d2);
 }
 
 .leave-row {
@@ -13493,9 +13492,9 @@ button.calendar-cell:focus-visible {
   align-items: flex-start;
   gap: 14px;
   padding: 14px 16px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 12px;
-  background: #fafafd;
+  background: var(--qb-surface-soft, #fafafd);
 }
 
 .leave-main {
@@ -13507,12 +13506,12 @@ button.calendar-cell:focus-visible {
 
 .leave-main strong {
   font-size: 13px;
-  color: #1a1a2e;
+  color: var(--qb-text, #1a1a2e);
 }
 
 .leave-main span {
   font-size: 13px;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
 }
 
 .leave-main p {
@@ -13542,7 +13541,7 @@ button.calendar-cell:focus-visible {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .leave-btn:disabled {
@@ -13561,9 +13560,9 @@ button.calendar-cell:focus-visible {
 }
 
 .leave-btn.reject {
-  background: #fef2f2;
+  background: var(--qb-danger-soft, #fef2f2);
   color: #dc2626;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--qb-danger-border, #fecaca);
 }
 
 .leave-btn.reject:hover:not(:disabled) {
@@ -13574,7 +13573,7 @@ button.calendar-cell:focus-visible {
   padding: 26px 0;
   text-align: center;
   font-size: 13px;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
 }
 
 /* =====================================================
@@ -13593,7 +13592,7 @@ button.calendar-cell:focus-visible {
 }
 
 .modal-card {
-  background: #fff;
+  background: var(--qb-surface, #fff);
   border-radius: 16px;
   width: 100%;
   max-width: 520px;
@@ -13616,30 +13615,30 @@ button.calendar-cell:focus-visible {
 .modal-header h2 {
   font-size: 16px;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--qb-text, #1a1a2e);
   margin: 0 0 4px;
 }
 
 .modal-header p {
   font-size: 13px;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
   margin: 0;
 }
 
 .modal-close {
   width: 30px;
   height: 30px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 8px;
-  background: #f8f7fc;
-  color: #6b6b80;
+  background: var(--qb-surface-soft, #f8f7fc);
+  color: var(--qb-muted, #6b6b80);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .modal-close:hover {
   background: #edeafd;
-  color: #5b5ce2;
+  color: var(--qb-primary-text, #5b5ce2);
 }
 
 .modal-body {
@@ -13690,7 +13689,7 @@ button.calendar-cell:focus-visible {
 .modal-field > span {
   font-size: 13px;
   font-weight: 600;
-  color: #6b6b80;
+  color: var(--qb-muted, #6b6b80);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -13699,11 +13698,11 @@ button.calendar-cell:focus-visible {
 .modal-field select,
 .modal-field textarea {
   padding: 9px 12px;
-  border: 1px solid #e8e6f0;
+  border: 1px solid var(--qb-border, #e8e6f0);
   border-radius: 10px;
-  background: #f8f7fc;
+  background: var(--qb-surface-soft, #f8f7fc);
   font-size: 13px;
-  color: #1a1a2e;
+  color: var(--qb-text, #1a1a2e);
   font-family: inherit;
   resize: vertical;
 }
@@ -13712,21 +13711,21 @@ button.calendar-cell:focus-visible {
 .modal-field select:focus,
 .modal-field textarea:focus {
   outline: none;
-  border-color: #5b5ce2;
-  background: #fff;
+  border-color: var(--qb-primary-text, #5b5ce2);
+  background: var(--qb-surface, #fff);
   box-shadow: 0 0 0 3px rgba(91, 92, 226, 0.12);
 }
 
 .modal-field small {
   font-size: 13px;
-  color: #8a8aa0;
+  color: var(--qb-muted, #8a8aa0);
 }
 
 .field-hint {
   font-size: 13px;
-  color: #525252;
-  background: #f3f3f3;
-  border: 1px solid #c7c7c7;
+  color: var(--qb-text, #525252);
+  background: var(--qb-surface-soft, #f3f3f3);
+  border: 1px solid var(--qb-border, #c7c7c7);
   border-radius: 8px;
   padding: 9px 11px;
 }
@@ -13785,7 +13784,7 @@ button.calendar-cell:focus-visible {
   padding: 12px 16px;
   border: 1px solid #eeecf6;
   border-radius: 12px;
-  background: #fbfbfe;
+  background: var(--qb-surface-soft, #fbfbfe);
 }
 
 .roster-status {
@@ -13797,12 +13796,12 @@ button.calendar-cell:focus-visible {
   padding: 6px 14px;
   border-radius: 8px;
   border: 1px solid #e4e2f0;
-  background: #fff;
-  color: #6b6b80;
+  background: var(--qb-surface, #fff);
+  color: var(--qb-muted, #6b6b80);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .roster-option:hover {
@@ -13892,7 +13891,7 @@ button.calendar-cell:focus-visible {
     bottom: 0;
     z-index: 1;
     flex-wrap: wrap;
-    background: #fff;
+    background: var(--qb-surface, #fff);
     padding: 12px 16px;
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
@@ -14012,7 +14011,7 @@ button.calendar-cell:focus-visible {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .app-shell {
     padding-top: 0;
   }
@@ -14082,4 +14081,5 @@ button.calendar-cell:focus-visible {
     max-height: min(82vh, 720px);
   }
 }
+
 </style>

@@ -407,7 +407,7 @@ export default {
   padding: 0;
   border: none;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--qb-surface, #ffffff);
   cursor: pointer;
 }
 .message-image {
@@ -424,7 +424,7 @@ export default {
   max-width: 280px;
   max-height: 220px;
   border-radius: 14px;
-  background: #f8f6ff;
+  background: var(--qb-surface-soft, #f8f6ff);
 }
 .video-play {
   position: absolute;
@@ -453,7 +453,7 @@ export default {
   padding: 2px 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.86);
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
   font-size: 9px;
   font-weight: 700;
 }
@@ -468,7 +468,8 @@ export default {
   background: linear-gradient(180deg, #ffffff 0%, #fdfbff 100%);
   box-shadow: 0 3px 10px rgba(69, 61, 137, 0.07);
 }
-.msg-bubble-own .audio-card {
+.msg-bubble-own .audio-card,
+.msg-bubble-other .audio-card {
   border-color: rgba(255, 255, 255, 0.28);
   border-left-color: #ffffff;
   background: rgba(255, 255, 255, 0.14);
@@ -496,10 +497,12 @@ export default {
   border-radius: 16px;
   background: linear-gradient(180deg, #ffffff 0%, #fdfbff 100%);
   box-shadow: 0 3px 10px rgba(69, 61, 137, 0.07);
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
 }
 .msg-bubble-own .file-card,
-.msg-bubble-own .contact-card {
+.msg-bubble-own .contact-card,
+.msg-bubble-other .file-card,
+.msg-bubble-other .contact-card {
   border-color: rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
@@ -513,11 +516,13 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: #f8f6ff;
+  background: var(--qb-surface-soft, #f8f6ff);
   font-size: 18px;
 }
 .msg-bubble-own .file-icon,
-.msg-bubble-own .contact-mark {
+.msg-bubble-own .contact-mark,
+.msg-bubble-other .file-icon,
+.msg-bubble-other .contact-mark {
   background: rgba(255, 255, 255, 0.18);
 }
 .file-info,
@@ -543,15 +548,16 @@ export default {
 .file-download {
   flex: 0 0 auto;
   padding: 5px 8px;
-  border: 1px solid #d8cef4;
+  border: 1px solid var(--qb-border-accent, #d8cef4);
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
   text-decoration: none;
-  color: #453d89;
-  background: #ffffff;
+  color: var(--qb-primary-text, #453d89);
+  background: var(--qb-surface, #ffffff);
 }
-.msg-bubble-own .file-download {
+.msg-bubble-own .file-download,
+.msg-bubble-other .file-download {
   border-color: rgba(255, 255, 255, 0.5);
   color: #ffffff;
   background: rgba(255, 255, 255, 0.16);
@@ -568,7 +574,7 @@ export default {
   border-radius: 16px;
   background: linear-gradient(180deg, #ffffff 0%, #fdfbff 100%);
   box-shadow: 0 3px 10px rgba(69, 61, 137, 0.07);
-  color: #1f2937;
+  color: var(--qb-text, #1f2937);
 }
 .meeting-card-unavailable {
   min-width: 0;
@@ -576,7 +582,8 @@ export default {
   border-color: #f0d9e8;
   background: linear-gradient(180deg, #fffafc 0%, #fff5fb 100%);
 }
-.msg-bubble-own .meeting-card {
+.msg-bubble-own .meeting-card,
+.msg-bubble-other .meeting-card {
   border-color: rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
@@ -589,14 +596,18 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: #f1ecff;
+  background: var(--qb-surface-soft, #f1ecff);
   color: #6b5bd6;
 }
 .meeting-icon-audio {
   background: #e5f7f6;
   color: #0e8f8d;
 }
-.msg-bubble-own .meeting-icon {
+html[data-theme="dark"] .meeting-icon-audio {
+  background: rgba(14, 163, 164, 0.12);
+}
+.msg-bubble-own .meeting-icon,
+.msg-bubble-other .meeting-icon {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
@@ -625,7 +636,7 @@ export default {
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #f1ecff;
+  background: var(--qb-surface-soft, #f1ecff);
   color: #6b5bd6;
   font-size: 9px;
   font-weight: 800;
@@ -636,13 +647,20 @@ export default {
 }
 .meeting-status-ended {
   background: #f1f4f9;
-  color: #64748b;
+  color: var(--qb-muted, #64748b);
+}
+html[data-theme="dark"] .meeting-status-live {
+  background: rgba(14, 163, 164, 0.12);
+}
+html[data-theme="dark"] .meeting-status-ended {
+  background: var(--qb-surface-muted, #2a2636);
 }
 .meeting-status-cancelled {
-  background: #fff1f0;
+  background: var(--qb-danger-soft, #fff1f0);
   color: #b42318;
 }
-.msg-bubble-own .meeting-status {
+.msg-bubble-own .meeting-status,
+.msg-bubble-other .meeting-status {
   background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
@@ -656,16 +674,17 @@ export default {
   min-height: 30px;
   box-sizing: border-box;
   padding: 5px 10px;
-  border: 1px solid #d8cef4;
+  border: 1px solid var(--qb-border-accent, #d8cef4);
   border-radius: 999px;
-  background: #ffffff;
-  color: #453d89;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-primary-text, #453d89);
   font-family: inherit;
   font-size: 10px;
   font-weight: 800;
   cursor: pointer;
 }
-.msg-bubble-own .meeting-open-btn {
+.msg-bubble-own .meeting-open-btn,
+.msg-bubble-other .meeting-open-btn {
   border-color: rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
@@ -682,10 +701,6 @@ export default {
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.12);
-}
-.msg-bubble-other .poll-card {
-  border-color: #e7dff8;
-  background: linear-gradient(180deg, #ffffff 0%, #fbf9ff 100%);
 }
 .poll-question {
   margin-bottom: 3px;
@@ -722,10 +737,6 @@ export default {
   text-align: left;
   cursor: pointer;
 }
-.msg-bubble-other .poll-row {
-  border-color: #d7deea;
-  background: #ffffff;
-}
 .poll-row-mine {
   border-color: #7c6ee6;
 }
@@ -746,10 +757,6 @@ export default {
   color: #ffffff;
   font-size: 11px;
   line-height: 1;
-}
-.msg-bubble-other .poll-radio {
-  border-color: #64748b;
-  color: #1f2937;
 }
 .poll-row-mine .poll-radio {
   border-color: transparent;
@@ -793,9 +800,6 @@ export default {
   background: rgba(124, 110, 230, 0.2);
   overflow: hidden;
 }
-.msg-bubble-other .poll-bar {
-  background: rgba(124, 110, 230, 0.16);
-}
 .poll-bar-fill {
   display: block;
   height: 100%;
@@ -809,11 +813,6 @@ export default {
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.16);
 }
-.msg-bubble-other .votes-panel {
-  border-color: #d7deea;
-  background: #ffffff;
-  color: #1f2937;
-}
 .votes-title {
   margin-bottom: 6px;
   font-size: 10px;
@@ -824,9 +823,6 @@ export default {
   padding: 5px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 10px;
-}
-.msg-bubble-other .votes-row {
-  border-top-color: #d7deea;
 }
 .votes-row-top {
   display: flex;
@@ -859,9 +855,6 @@ export default {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 10px;
 }
-.msg-bubble-other .poll-foot {
-  border-color: #d7deea;
-}
 .poll-foot-actions {
   display: flex;
   align-items: center;
@@ -879,14 +872,41 @@ export default {
   text-decoration: underline;
   cursor: pointer;
 }
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .meeting-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 9px;
     min-width: 0;
+  }
+  .meeting-icon {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+  }
+  .meeting-copy {
+    display: contents;
+  }
+  .meeting-top {
+    grid-column: 2;
+    grid-row: 1;
     flex-wrap: wrap;
   }
-  .meeting-open-btn {
-    margin-left: 43px;
+  .meeting-sub,
+  .meeting-organiser {
+    grid-column: 1 / -1;
   }
+  .meeting-open-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 40px;
+    margin-left: 0;
+    justify-content: center;
+  }
+}
+@media (max-width: 360px) {
+  .meeting-card,
   .poll-card {
     min-width: 0;
   }
