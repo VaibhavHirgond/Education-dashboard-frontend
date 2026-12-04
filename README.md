@@ -65,7 +65,7 @@ The app uses hash-based routing, the Frappe browser session for authentication, 
 
 ### Build and serving
 
-Vite builds the Vue source from `frontend/src`. The production base is `/assets/frontend_custom_app/frontend/`. The build writes output to `frontend_custom_app/public/frontend`, then `sync-student-portal.js` copies `index.html` into `frontend_custom_app/www/student-portal.html` and injects the CSRF template value.
+Vite builds the Vue source from `apps/frontend_custom_app/frontend/src`. The production base is `/assets/frontend_custom_app/frontend/`. The build writes output to `apps/frontend_custom_app/frontend_custom_app/public/frontend`, then `sync-student-portal.js` copies `index.html` into `apps/frontend_custom_app/frontend_custom_app/www/student-portal.html` and injects the CSRF template value.
 
 The Student Portal is served at the hash route `/student-portal#/...`. The backend Messages Desk page embeds the same built `index.html` as an iframe with `embed=1`. `Messages.vue` detects that flag and hides the portal sidebar; `AppMessageToast.vue` skips its global toast binding in embedded mode so Desk notifications remain authoritative.
 
@@ -98,25 +98,63 @@ The router uses hash history. Guards redirect unauthenticated users to the login
 
 ## Requirements
 
+- A Frappe v16 bench. `frappe` is installed and managed by bench; `frontend_custom_app/pyproject.toml` does not list it as a Python dependency.
 - `backend_custom_app` must be installed and migrated on the site.
-- Vite, Vue 3, Vue Router, Frappe UI and Tailwind CSS are declared in `frontend/package.json`.
-- No Node or npm version is pinned in `package.json` or `pyproject.toml`.
+- `backend_custom_app` itself requires ERPNext, Education and HRMS on the site. `frontend_custom_app` uses those apps’ data through `backend_custom_app.api.*`.
+- `frontend_custom_app` must be installed on the site for `/student-portal`, `frontend_custom_app.www.student-portal`, `frontend_custom_app.redirects`, fixtures and browser scripts.
+- Node.js and npm are required only to build/run the Vue frontend. Vite, Vue 3, Vue Router, Frappe UI, Tailwind CSS, `@vitejs/plugin-vue`, PostCSS, Autoprefixer and `socket.io-client` are declared in `apps/frontend_custom_app/frontend/package.json`.
+- No Node or npm version is pinned in `package.json` or `pyproject.toml`; no Python version is pinned for this npm package. Python packaging declares `requires-python = ">=3.14"`.
+- No `custom_login` installation or edit is required by this app. Do not modify `custom_login`, `frappe`, `erpnext`, `education`, `hrms`, `hospitality_custom`, `healthcare`, or any other app.
 
 ## Setup
 
-From the app directory:
+### Where to install
 
 ```bash
+# Frappe bench root; use a local path or repository URL instead of a placeholder URL
+bench get-app <backend_custom_app-repository-url>
+bench get-app <frontend_custom_app-repository-url>
+
+# Required core apps are installed/managed by bench; install order should satisfy dependencies.
+bench --site your-site.local install-app backend_custom_app
+bench --site your-site.local install-app frontend_custom_app
+bench --site your-site.local migrate
+```
+
+- Frappe app directory: `apps/frontend_custom_app`
+- npm package directory: `apps/frontend_custom_app/frontend`
+- npm package name: `frappe-ui-frontend`; app name: `frontend_custom_app`
+- `npm install` must be run in `apps/frontend_custom_app/frontend`, not in `apps/frontend_custom_app`.
+- `npm run dev`, `npm run build`, `npm run preview`, and `sync-student-portal.js` are npm-package commands and run in `apps/frontend_custom_app/frontend`.
+- `bench build --app frontend_custom_app`, `bench --site your-site.local migrate`, `bench --site your-site.local clear-cache`, `bench --site your-site.local clear-website-cache`, and `bench restart` run from the Frappe bench root.
+- From `apps/frontend_custom_app/frontend`, `cd ../../..` returns to the Frappe bench root in the `frappe-bench/apps/frontend_custom_app/frontend` layout. `bench` commands must run from `frappe-bench`.
+- `bench get-app` installs the app into `apps/`; `bench --site ... install-app ...` installs it on a site. `bench build` is separate and builds assets.
+
+```bash
+# Frontend npm dependencies
+cd frappe-bench/apps/frontend_custom_app/frontend
 npm install
+
+# npm development server
 npm run dev
-npm run build
+# optional production preview
 npm run preview
+
+# Vue production build + student-portal sync
+npm run build
+
+# Frappe backend custom app assets
+cd ../../..
+bench build --app backend_custom_app
+bench build --app frontend_custom_app
 ```
 
 - `npm run dev` starts Vite on port `8080`. The dev proxy uses the Frappe web port from the site config key `webserver_port`.
 - Development documentation in the source folder uses the site-config key name `ignore_csrf` to avoid CSRF errors from the dev server.
-- `npm run build` runs Vite with the production base and then runs `node sync-student-portal.js`.
-- Build output is written to `frontend_custom_app/public/frontend`. Generated bundle names are referenced by `frontend_custom_app/www/student-portal.html`, so the generated files are kept in the repository and must stay in sync with source changes.
+- `npm run build` runs `vite build --base=/assets/frontend_custom_app/frontend/` and then `node sync-student-portal.js`.
+- `bench build --app frontend_custom_app` links/copies the already-built `apps/frontend_custom_app/frontend_custom_app/public` assets; it does not replace `npm run build`.
+- Build output is written to `apps/frontend_custom_app/frontend_custom_app/public/frontend`. `sync-student-portal.js` copies `index.html` to `apps/frontend_custom_app/frontend_custom_app/www/student-portal.html`, references hashed assets under `/assets/frontend_custom_app/frontend/`, and injects `{{ csrf_token }}`.
+- Generated output `apps/frontend_custom_app/frontend_custom_app/public/frontend` and `apps/frontend_custom_app/frontend_custom_app/www/student-portal.html` is committed for serving, but must not be hand-edited. Change `apps/frontend_custom_app/frontend/src`, run `npm run build`, then `bench build` if Desk assets need relinking.
 
 Full production routine:
 
@@ -124,9 +162,12 @@ Full production routine:
 cd frappe-bench/apps/frontend_custom_app/frontend
 npm install
 npm run build
-cd ../../..
+
+cd ../../..                       # frappe-bench
 bench --site your-site.local clear-cache
 bench --site your-site.local clear-website-cache
+bench build --app backend_custom_app
+bench build --app frontend_custom_app
 bench restart
 ```
 
@@ -194,7 +235,10 @@ frontend_custom_app/
 | --- | --- |
 | `App.vue` | Renders the routed page and global message toast |
 | `AppMessageToast.vue` | New-message popup, sound, mute handling and embedded-mode skip |
-| `Sidebar.vue` | Portal navigation, unread badges, message badge and logout |
+| `PortalShell.vue` | Portal shell, `data-embedded-dashboard`, `portal-content-fixed`, provides `togglePortalMenu` to in-flow controls |
+| `Sidebar.vue` | Portal navigation, unread badges, message badge and logout, `mobileMenuOpen`, `openMobileMenu`, `closeMobileMenu`, `toggleMobileMenu`, mobile drawer + `PortalThemeToggle` + `Logout`, `body.sidebar-mobile-open` |
+| `PortalMenuButton.vue` | In-flow `Open menu` `40px` `--qb-brand-gradient` button below `1024px`; no floating top bar; hidden for `data-embedded-dashboard=1` and `body.messages-chat-open`; opens/closes the existing `mobileMenuOpen` drawer via `toggleMobileMenu`; placed after bell / after `+`; not shown on embedded dashboards |
+| `PortalThemeToggle.vue` | `qb-theme-syncing` `installPortalThemeSync`, `backend-dashboard-theme`, light/dark `data-theme`, `data-theme-mode`, `switch_theme` |
 | `LinkField.vue` | Link autocomplete with clear and Desk open actions |
 | `ChatHeader.vue` | Chat title, avatar, type badge and typing status |
 | `ChatInfoPanel.vue` | Group info, member count, search, shared items and sound toggle |
@@ -224,10 +268,10 @@ frontend_custom_app/
 
 ## Theming and design
 
-- `index.css` sets `color-scheme: light` and a light body background.
-- Theme variables are consumed with fallbacks, including purple and pink values.
-- A shared gradient uses `#453D89` and `#C8499A` in navigation and message components.
-- The layout uses responsive breakpoints including `900px` and `480px`; the sidebar switches to a mobile top bar at the smaller breakpoint.
+- `index.css` defines matching light and dark `--qb-*` tokens, including `--qb-brand-gradient`, `--qb-on-brand`, `--qb-sparkline-color`, `--qb-sparkline-color-alt`; `qb-theme-syncing`, `installPortalThemeSync`, `data-theme`, `data-theme-mode`, `backend-dashboard-theme`, `messagesFrameThemeSync`, `backendDashboardThemeSync`, `desk_dashboard_topbar.js?v=` and `#backend-dashboard-topbar` preserve live light/dark sync. Default light look must remain unchanged except requested changes; dark must keep working.
+- Use existing `--qb-*` tokens. No `!important`, no `[class*=]`, no `:deep`, no `transition: all`, no `html[data-theme="dark"] #app`, no global override lists, no `@deep`, no `@global` override list. New theme tokens must be defined in BOTH light and dark blocks.
+- A shared gradient uses `#453D89` and `#C8499A` in navigation and message components where no token applies.
+- Responsive portal breakpoint is `1024px`: desktop sidebar at `>=1024px`; below `1024px` no top bar, drawer opens via in-flow `PortalMenuButton`; embedded `data-embedded-dashboard=1` hides `PortalMenuButton`; while chat open on mobile `body.messages-chat-open` hides it. `portal-content-fixed`, `portal-content-embedded`, `page-top-safe`, `page-shell`, `app-shell`, `messages-page-embedded`, `messages-shell`, `mobile-drawer`, `drawer-theme-toggle`, `sidebar-logout`, `msg-hit`, `aria-modal`, `isComposing`, `upload_chat_attachment`, `set_activity`, `get_activity`, `minmax(0, 460px)` preserve fixed shell/scroll/chat behavior.
 - Several pages and components include reduced-motion rules.
 
 ## Troubleshooting
@@ -238,6 +282,17 @@ frontend_custom_app/
 - Voice recording and camera capture use browser media APIs; browser permission and secure-context errors are shown in the UI.
 - If CSRF errors occur against the dev server, check the development-only `ignore_csrf` key and rebuild or restart after configuration changes.
 - In embedded mode, message toasts are handled by the Desk script; absence of a portal toast is expected.
+
+## Contribution rules
+
+- Edit only `apps/frontend_custom_app` and `apps/backend_custom_app`. `apps/custom_login` is read-only. Do not edit `frappe`, `erpnext`, `education`, `hrms`, `hospitality_custom`, `healthcare`, or any other app. Never read `hospitality_custom` or `healthcare` code.
+- No commits, pushes, stashes, checkouts or resets are part of normal doc/build usage. No database reset, no persistent test users, no dummy data, no printed keys/tokens/passwords. Never open `sites/hotel_site_admin_credentials.txt`.
+- App JavaScript style: `var`, `for`, string concatenation. No template literals, `switch`, `forEach`, `try/catch`, or comments. No `!important`, no `[class*=]`, no `:deep`, no `transition: all`, no `html[data-theme="dark"] #app`, no global override lists.
+- Generated files `apps/frontend_custom_app/frontend_custom_app/public/frontend`, `apps/frontend_custom_app/frontend_custom_app/www/student-portal.html`, `frontend_custom_app/public/frontend`, `frontend_custom_app/www/student-portal.html`, `backend_custom_app/public/frontend`, `apps/frontend_custom_app/frontend_custom_app/public`, and app `public/frontend` outputs are not hand-edited; run `npm run build`, `bench build`, `bench --site ... clear-cache`, `bench restart`.
+- Desk pages for `backend_custom_app` are edited only in `apps/backend_custom_app/backend_custom_app/backend_custom_app/page`; the stale duplicate `apps/backend_custom_app/backend_custom_app/page` is never edited.
+- `frameSrc`, `syncFrame`, `?group=` logic, notification link code, patches, migrations, meeting pages, `set_activity`, `get_activity`, `upload_chat_attachment`, `msg-hit`, `aria-modal`, `isComposing`, `PortalThemeToggle`, `portal-content-fixed`, `data-embedded-dashboard`, `messagesFrameThemeSync`, `installPortalThemeSync`, `qb-theme-syncing`, `backendDashboardThemeSync`, `desk_dashboard_topbar.js?v=`, `#backend-dashboard-topbar`, `qa_tools/theme_check.js`, `set_activity`/`get_activity` in `backend_custom_app/api/messages.py`, `msg-hit`, `backend-dashboard-topbar-style`, `backend-dashboard-topbar`, `backend-dashboard-search`, `backend-dashboard-menu`, `backend-dashboard-topbar is-dark`, `minmax(0, 460px)` are preserved unless explicitly requested.
+- Smallest change; do not rewrite working code. `qa_tools/theme_check.js` can be run with `node ~/frappe-v16/qa_tools/theme_check.js` in the matching bench workspace; forbidden built-output grep checks no `[class*=`, `:deep`, `transition: all`, `html[data-theme="dark"] #app`.
+- Frontend `README.md` app root vs `frontend/README.md` inner build docs: current full documentation is app root `README.md`; `frontend` contains `package.json`, `src`, `sync-student-portal.js`, `vite.config.js`, `index.html`. App JS generated `dist`/Vite output is not source.
 
 ## Known limitations, contributing and licence
 
