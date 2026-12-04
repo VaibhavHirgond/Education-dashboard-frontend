@@ -59,6 +59,8 @@
 
               </div>
 
+              <PortalMenuButton />
+
             </div>
 
           </section>
@@ -1124,11 +1126,13 @@
 <script>
 import { getContext, isStudentUser } from '@/lib/context'
 import { apiGet, apiPost, extractMessage } from '@/lib/api'
+import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
 export default {
   name: 'Fees',
 
   components: {
+    PortalMenuButton,
   },
 
   data() {
@@ -1715,7 +1719,16 @@ export default {
 
   justify-content: space-between;
 
+  flex-wrap: wrap;
+
   gap: 20px;
+
+  min-width: 0;
+}
+
+.heading-row > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .heading-row h1{
@@ -1727,6 +1740,10 @@ export default {
   font-weight: 800;
 
   letter-spacing: -0.035em;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .heading-row p{

@@ -157,6 +157,14 @@
                   <strong>{{ attendanceSummary.absent }}</strong>
                 </div>
               </div>
+              <div v-if="instructorTrends.attendance && instructorTrends.attendance.length" class="stat-spark">
+                <Sparkline
+                  :values="instructorTrends.attendance"
+                  :aria-label="'Attendance percentage per day trend'"
+                  :width="120"
+                  :height="32"
+                />
+              </div>
               <div class="stat-footer">
                 <span class="green-dot"></span>
                 Students in your assigned groups
@@ -228,6 +236,15 @@
               <div class="stat-body">
                 <span>Today's Classes</span>
                 <strong>{{ todayClassesCount }}</strong>
+              </div>
+              <div v-if="instructorTrends.sessions && instructorTrends.sessions.length" class="stat-spark">
+                <Sparkline
+                  :values="instructorTrends.sessions"
+                  :aria-label="'Classes scheduled per day trend'"
+                  :width="120"
+                  :height="32"
+                  color="var(--qb-sparkline-color-alt, var(--qb-brand-mid, #7b4fa5))"
+                />
               </div>
               <div class="stat-footer">
                 <span class="green-dot"></span>
@@ -529,11 +546,14 @@
 <script>
 import { getContext, isInstructorUser } from '@/lib/context'
 import { dashboardListUrl } from '@/lib/desk'
+import Sparkline from '@/components/Sparkline.vue'
 
 export default {
   name: 'InstructorDashboard',
 
-  components: {},
+  components: {
+    Sparkline,
+  },
 
   data() {
     return {
@@ -680,6 +700,10 @@ export default {
 
     todayClassesCount() {
       return this.todayClasses.length
+    },
+
+    instructorTrends() {
+      return this.dashboard?.trends || {}
     },
 
     attendanceTrend() {
@@ -3058,6 +3082,14 @@ export default {
   --dashboard-shadow: var(--qb-shadow);
   background: var(--dashboard-bg);
   color: var(--dashboard-text);
+}
+
+.stat-spark {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  overflow: hidden;
 }
 
 </style>

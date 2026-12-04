@@ -63,15 +63,6 @@
       </div>
     </aside>
 
-    <button
-      type="button"
-      class="floating-menu-button"
-      :aria-expanded="mobileMenuOpen"
-      :aria-label="mobileMenuOpen ? 'Close navigation' : 'Open navigation'"
-      @click="toggleMobileMenu"
-    >
-      <span class="floating-menu-icon">{{ mobileMenuOpen ? '×' : '☰' }}</span>
-    </button>
 
     <div v-if="mobileMenuOpen" class="mobile-navigation-layer">
       <button
@@ -620,35 +611,6 @@ export default {
   font-size: 8px;
 }
 
-.floating-menu-button {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 10px);
-  right: 12px;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  z-index: 1500;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 0;
-  background: var(--qb-brand-gradient);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(34, 30, 69, 0.25);
-  cursor: pointer;
-  font-size: 22px;
-  line-height: 1;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-.floating-menu-button .floating-menu-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .mobile-navigation-layer {
   position: fixed;
@@ -722,21 +684,13 @@ export default {
   margin-top: auto;
 }
 
-@media (max-width: 1024px){
+@media (max-width: 1023px){
   .desktop-sidebar {
     display: none;
   }
 
   .sidebar-theme-toggle {
     display: none;
-  }
-
-  .floating-menu-button {
-    display: inline-flex;
-  }
-
-  body.messages-chat-open .floating-menu-button {
-    display: none !important;
   }
 
   .mobile-drawer .navigation-active::before {
@@ -750,14 +704,13 @@ export default {
   }
 }
 
-@media (min-width: 1025px) {
-  .mobile-navigation-layer,
-  .floating-menu-button {
-    display: none !important;
+@media (min-width: 1024px) {
+  .mobile-navigation-layer {
+    display: none;
   }
 }
 
 :global(body.sidebar-mobile-open) {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 </style>

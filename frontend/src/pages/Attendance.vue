@@ -55,6 +55,7 @@
             {{ loading ? 'Refreshing...' : 'Refresh' }}
           </button>
         </div>
+        <PortalMenuButton />
       </section>
 
       <!-- ERROR -->
@@ -1010,6 +1011,7 @@ import {
   watch
 } from 'vue'
 import { getContext, isInstructorUser, isStudentUser } from '@/lib/context'
+import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
 // =========================================================
 // STATE
@@ -2571,6 +2573,10 @@ onBeforeUnmount(() => {
 
 
   gap: 25px;
+
+  flex-wrap: wrap;
+
+  min-width: 0;
 
 
 
@@ -13028,8 +13034,10 @@ tbody tr:hover {
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+  min-width: 0;
 }
 
 .leave-action {

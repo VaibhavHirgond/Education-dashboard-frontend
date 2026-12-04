@@ -7,8 +7,12 @@
             <div class="groups-head page-top-safe">
               <button v-if="archivedView" type="button" class="archived-back" aria-label="Back to all chats" v-on:click="backToMain">←</button>
               <div class="groups-head-row">
+                <button v-if="isEmbedded && !archivedView" type="button" class="desk-back" aria-label="Back" title="Back" v-on:click="backToDeskPage">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
                 <div class="groups-title">{{ archivedView ? 'Archived' : 'Messages' }}</div>
                 <button v-if="!archivedView && canCreateGroup" type="button" class="groups-add" aria-label="New group" title="New group" v-on:click="openNewGroup">+</button>
+                <PortalMenuButton v-if="!isEmbedded" />
               </div>
               <div class="groups-search-wrap">
                 <span class="search-icon">⌕</span>
@@ -56,7 +60,7 @@
                     <span class="group-row-time">{{ groupTime(g) }}</span>
                   </span>
                   <span class="group-row-bottom">
-                    <span v-if="groupTypingText(g)" class="group-row-preview group-row-typing">{{ groupTypingText(g) }}</span>
+                    <span v-if="groupTypingText(g)" class="group-row-preview group-row-typing">{{ groupTypingText(g) }}<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span></span>
                     <span v-else class="group-row-preview">{{ groupPreview(g) }}</span>
                     <span class="group-unread" v-if="g.unread_count > 0">{{ unreadLabel(g.unread_count) }}</span>
                   </span>
@@ -82,7 +86,7 @@
                 v-bind:group-type="activeGroup.group_type || ''"
                 v-bind:members="activeGroup.members || []"
                 v-bind:meta="headerMetaText"
-                v-bind:typing="activeTypingNames.length > 0"
+                v-bind:typing="hasActivityStatus"
                 v-bind:sound-muted="soundMuted"
                 v-bind:sound-label="soundLabel"
                 v-bind:archived="Boolean(activeGroup.archived)"
@@ -164,11 +168,13 @@
                       <MessageRich
                         v-bind:message="m"
                         v-bind:time="timeLabel(m.sent_at)"
+                        v-bind:search-term="chatSearchText"
+                        v-bind:search-active-name="chatSearchActiveName"
                          v-on:view-image="openImageViewer"
-                         v-on:vote="votePoll"
-                         v-on:close-poll="closePoll"
-                         v-on:open-meeting="openMeetingFromMessage"
-                       />
+                        v-on:vote="votePoll"
+                        v-on:close-poll="closePoll"
+                        v-on:open-meeting="openMeetingFromMessage"
+                      />
                       <div class="msg-time-row">
                         <span class="msg-time"><span v-if="m.is_own && !m.sendStatus" class="msg-tick">✓</span> {{ timeLabel(m.sent_at) }}</span>
                         <span v-if="m.sendStatus === 'sending'" class="msg-send-state msg-send-state-sending" aria-label="Sending" title="Sending">
@@ -214,7 +220,10 @@
                 <span>{{ typingLineText }}</span>
               </div>
               <div v-if="activeCanSend" class="messages-input-wrap composer-wrap">
-                <div v-if="sendError" class="send-error">{{ sendError }}</div>
+                <div v-if="sendError" class="send-error" role="alert">
+                  <span>{{ sendError }}</span>
+                  <button type="button" class="send-error-close" v-on:click="sendError = ''">&times;</button>
+                </div>
                 <MessagePreviewStrip
                   v-if="pendingAttachment && !recording"
                   v-bind:attachment="pendingAttachment"
@@ -312,16 +321,17 @@
                       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.8-3.7 3.2-5.5 6.5-5.5s5.7 1.8 6.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                     </button>
                   </div>
-                  <textarea
-                    ref="inputRef"
-                    class="msg-input"
-                    v-model="inputText"
-                    rows="1"
-                    v-bind:placeholder="pendingAttachment ? 'Add a caption...' : 'Type a message...'"
-                    v-bind:disabled="recording || activeUploading"
-                    v-on:input="resizeInput"
-                    v-on:keydown="onInputKeydown"
-                  ></textarea>
+                    <textarea
+                      ref="inputRef"
+                      class="msg-input"
+                      v-model="inputText"
+                      rows="1"
+                      v-bind:placeholder="pendingAttachment ? 'Add a caption...' : 'Type a message...'"
+                      v-bind:disabled="recording || activeUploading"
+                      v-on:input="composerInput"
+                      v-on:keydown="onInputKeydown"
+                      v-on:blur="sendActivity('stop')"
+                    ></textarea>
                   <button
                     v-if="!inputText && !pendingAttachment && !recording"
                     type="button"
@@ -599,6 +609,7 @@ import MeetingScheduleDialog from '@/components/messages/MeetingScheduleDialog.v
 import { apiGet, apiPost, apiUpload, extractMessage } from '@/lib/api'
 import { io } from 'socket.io-client'
 import { installMessageSoundUnlock, isMessageSoundMuted, playMessageSound, setMessageSoundMuted } from '@/lib/message_sound'
+import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
 var MESSAGES_ROUTE_KEY = 'backend_custom_app.messages.base_route'
 
@@ -637,7 +648,8 @@ export default {
     MessageConfirmDialog,
     MessageMemberPicker,
     MessageNewGroupDialog,
-    MeetingScheduleDialog
+    MeetingScheduleDialog,
+    PortalMenuButton
   },
   data() {
     return {
@@ -653,6 +665,7 @@ export default {
       pollOpen: false,
       contactOpen: false,
       composerMenuOpen: false,
+      outsidePointerInfo: null,
       viewerUrl: '',
       viewerName: '',
       cameraOpen: false,
@@ -671,6 +684,16 @@ export default {
       typingByGroup: {},
       typingTimers: {},
       typingSentAt: {},
+      activityByGroup: {},
+      activitySentAt: {},
+      activityPollTimer: null,
+      activityInputTimer: null,
+      activityTabHidden: false,
+      activityPollInFlight: false,
+      activityPollFailCount: 0,
+      activityPollPausedUntil: 0,
+      activitySendFailCount: 0,
+      activitySendPausedUntil: 0,
       actionMenuName: '',
       showJumpLatest: false,
       unseenBelowCount: 0,
@@ -709,6 +732,7 @@ export default {
       overlayHistoryPushed: false,
       chatHistoryPushed: false,
       sendError: '',
+      uploadErrorDismiss: null,
       actionMessage: '',
       searchText: '',
       archivedView: false,
@@ -717,6 +741,9 @@ export default {
       chatSearchText: '',
       chatSearchMatches: [],
       chatSearchIndex: 0,
+      chatSearchDebounceTimer: null,
+      chatSearchServerResults: [],
+      chatSearchActiveName: '',
       chatOpen: false,
       membersOpen: false,
       infoOpen: false,
@@ -939,9 +966,13 @@ export default {
     },
     headerMetaText() {
       if (this.activeGroup) {
+        var activity = this.activityText(this.activeGroup.name)
+        if (activity) {
+          return activity
+        }
         var names = this.typingNames(this.activeGroup.name)
         if (names.length > 0) {
-          return this.typingLabel(names)
+          return this.typingLabel(names, 'typing')
         }
       }
       return this.chatMetaText
@@ -951,6 +982,15 @@ export default {
         return []
       }
       return this.typingNames(this.activeGroup.name)
+    },
+    hasActivityStatus() {
+      if (!this.activeGroup) {
+        return false
+      }
+      if (this.typingNames(this.activeGroup.name).length > 0) {
+        return true
+      }
+      return !!this.activityText(this.activeGroup.name)
     },
     typingLineText() {
       return this.typingLabel(this.activeTypingNames)
@@ -1050,6 +1090,11 @@ export default {
     },
     chatOpen: function(value) {
       document.body.classList.toggle('messages-chat-open', !!value)
+      if (value && document.visibilityState === 'visible' && !this.activityTabHidden) {
+        this.startActivityPolling()
+      } else {
+        this.stopActivityPolling()
+      }
     }
   },
   mounted() {
@@ -1071,6 +1116,10 @@ export default {
       self.onDocumentClick(event)
     }
     document.addEventListener('click', this.composerClickHandler)
+    this.outsidePointerHandler = function(event) {
+      self.captureOutsidePointer(event)
+    }
+    document.addEventListener('pointerdown', this.outsidePointerHandler, true)
     if (window.visualViewport) {
       this.keyboardHandler = function() {
         self.updateKeyboardInset()
@@ -1086,6 +1135,9 @@ export default {
     this.loadGroups()
     this.bindRealtime()
     this.startPolling()
+    if (this.chatOpen) {
+      this.startActivityPolling()
+    }
     this.startMeetingRefresh()
   },
   beforeUnmount() {
@@ -1095,6 +1147,9 @@ export default {
     document.removeEventListener('keydown', this.onEscapeKey)
     if (this.composerClickHandler) {
       document.removeEventListener('click', this.composerClickHandler)
+    }
+    if (this.outsidePointerHandler) {
+      document.removeEventListener('pointerdown', this.outsidePointerHandler, true)
     }
     if (this.keyboardHandler && window.visualViewport) {
       window.visualViewport.removeEventListener('resize', this.keyboardHandler)
@@ -1112,6 +1167,7 @@ export default {
     this.closeCamera()
     this.clearAllTyping()
     this.stopPolling()
+    this.stopActivityPolling()
     this.stopMeetingRefresh()
     this.unbindRealtime()
     this.clearToastTimer()
@@ -1252,7 +1308,11 @@ export default {
       if (!group) {
         return ''
       }
-      return this.typingLabel(this.typingNames(group.name))
+      var typing = this.typingNames(group.name)
+      if (typing.length > 0) {
+        return this.typingLabel(typing, 'typing')
+      }
+      return this.activityText(group)
     },
     publishTyping() {
       var group = this.activeGroup ? this.activeGroup.name : ''
@@ -1267,6 +1327,229 @@ export default {
       this.typingSentAt[group] = now
       return apiPost('/api/method/backend_custom_app.api.messages.publish_group_typing', { group: group }).catch(function(e) {
       })
+    },
+    activityVerb(activity) {
+      if (activity === 'typing') {
+        return { singular: 'is typing', plural: 'are typing', people: 'are typing' }
+      }
+      if (activity === 'recording') {
+        return { singular: 'is recording audio', plural: 'are recording audio', people: 'are recording audio' }
+      }
+      if (activity === 'sending_photo') {
+        return { singular: 'is sending a photo', plural: 'are sending a photo', people: 'are sending a photo' }
+      }
+      if (activity === 'sending_file') {
+        return { singular: 'is sending a file', plural: 'are sending a file', people: 'are sending a file' }
+      }
+      return { singular: 'is typing', plural: 'are typing', people: 'are typing' }
+    },
+    activityLabel(names, activity) {
+      var v = this.activityVerb(activity)
+      if (!names || names.length === 0) {
+        return ''
+      }
+      if (names.length === 1) {
+        return names[0] + ' ' + v.singular
+      }
+      if (names.length === 2) {
+        return names[0] + ' and ' + names[1] + ' ' + v.plural
+      }
+      return String(names.length) + ' people ' + v.people
+    },
+    activityText(group) {
+      if (!group) {
+        return ''
+      }
+      var entries = this.activityByGroup[group] || {}
+      var now = new Date().getTime()
+      var list = []
+      var keys = Object.keys(entries)
+      for (var i = 0; i < keys.length; i = i + 1) {
+        var u = keys[i]
+        if (u === this.sessionUser()) {
+          continue
+        }
+        var e = entries[u]
+        if (!e) {
+          continue
+        }
+        var ts = Number(e.ts || 0)
+        if (now - ts >= 5000) {
+          continue
+        }
+        list.push({ user: u, name: e.name, activity: e.activity, ts: ts })
+      }
+      list.sort(function(a, b) {
+        return b.ts - a.ts
+      })
+      if (list.length === 0) {
+        return ''
+      }
+      var firstAct = list[0].activity
+      var same = true
+      for (var i = 1; i < list.length; i = i + 1) {
+        if (list[i].activity !== firstAct) {
+          same = false
+          break
+        }
+      }
+      var names = []
+      for (var i = 0; i < list.length; i = i + 1) {
+        names.push(list[i].name)
+      }
+      if (same) {
+        return this.activityLabel(names, firstAct)
+      }
+      return this.activityLabel([list[0].name], list[0].activity)
+    },
+    sendActivity(activity, groupName) {
+      var group = groupName || (this.activeGroup ? this.activeGroup.name : '')
+      if (!group) {
+        return
+      }
+      if (!this.activeCanSend) {
+        return
+      }
+      var now = new Date().getTime()
+      if (now < Number(this.activitySendPausedUntil || 0)) {
+        return
+      }
+      var last = Number(this.activitySentAt[group] || 0)
+      if (last && now - last < 3000 && activity !== 'stop') {
+        return
+      }
+      this.activitySentAt[group] = now
+      var self = this
+      apiPost('/api/method/backend_custom_app.api.messages.set_activity', {
+        group: group,
+        activity: activity
+      }).then(function() {
+        self.activitySendFailCount = 0
+      }).catch(function() {
+        self.activitySendFailCount = Number(self.activitySendFailCount || 0) + 1
+        if (self.activitySendFailCount >= 3) {
+          self.activitySendPausedUntil = new Date().getTime() + 60000
+          self.activitySendFailCount = 0
+        }
+      })
+    },
+    activityPoll() {
+      if (!this.chatOpen) {
+        return
+      }
+      if (this.activityTabHidden) {
+        return
+      }
+      if (document.visibilityState && document.visibilityState !== 'visible') {
+        return
+      }
+      var now = new Date().getTime()
+      if (now < Number(this.activityPollPausedUntil || 0)) {
+        return
+      }
+      if (this.activityPollInFlight) {
+        return
+      }
+      var group = this.activeGroup ? this.activeGroup.name : ''
+      if (!group) {
+        return
+      }
+      var self = this
+      this.activityPollInFlight = true
+      apiGet('/api/method/backend_custom_app.api.messages.get_activity', {
+        group: group
+      }).then(function(res) {
+        self.activityPollFailCount = 0
+        var message = res && res.message
+        if (message && typeof message === 'object') {
+          self.activityByGroup[group] = message
+        }
+      }).catch(function() {
+        self.activityPollFailCount = Number(self.activityPollFailCount || 0) + 1
+        if (self.activityPollFailCount >= 3) {
+          self.activityPollPausedUntil = new Date().getTime() + 60000
+          self.activityPollFailCount = 0
+        }
+      }).then(function() {
+        self.activityPollInFlight = false
+      })
+    },
+    startActivityPolling() {
+      var self = this
+      this.stopActivityPolling()
+      if (!this.chatOpen) {
+        return
+      }
+      if (this.activityTabHidden) {
+        return
+      }
+      if (document.visibilityState && document.visibilityState !== 'visible') {
+        return
+      }
+      this.activityPoll()
+      this.activityPollTimer = setInterval(function() {
+        self.activityPoll()
+      }, 2000)
+    },
+    stopActivityPolling() {
+      if (this.activityPollTimer) {
+        clearInterval(this.activityPollTimer)
+        this.activityPollTimer = null
+      }
+    },
+    handleTyping(data) {
+      if (!data || !data.group || !data.user) {
+        return
+      }
+      var current = this.sessionUser()
+      if (current && data.user === current) {
+        return
+      }
+      var group = String(data.group)
+      var user = String(data.user)
+      var key = group + '|' + user
+      if (this.typingTimers[key]) {
+        clearTimeout(this.typingTimers[key])
+      }
+      var entries = {}
+      var existing = this.typingByGroup[group] || {}
+      var keys = Object.keys(existing)
+      for (var i = 0; i < keys.length; i = i + 1) {
+        entries[keys[i]] = existing[keys[i]]
+      }
+      entries[user] = data.sender_name || user
+      this.typingByGroup[group] = entries
+      var self = this
+      this.typingTimers[key] = setTimeout(function() {
+        self.removeTyping(group, user)
+      }, 4000)
+    },
+    handleActivity(data) {
+      if (!data || !data.group || !data.user) {
+        return
+      }
+      var current = this.sessionUser()
+      if (current && data.user === current) {
+        return
+      }
+      var group = String(data.group)
+      var user = String(data.user)
+      var entries = {}
+      var existing = this.activityByGroup[group] || {}
+      var keys = Object.keys(existing)
+      for (var i = 0; i < keys.length; i = i + 1) {
+        entries[keys[i]] = existing[keys[i]]
+      }
+      if (data.activity === 'stop') {
+        delete entries[user]
+      } else {
+        entries[user] = {
+          name: data.sender_name || data.name || user,
+          activity: data.activity,
+          ts: new Date().getTime()
+        }
+      }
+      this.activityByGroup[group] = entries
     },
     handleTyping(data) {
       if (!data || !data.group || !data.user) {
@@ -1325,6 +1608,8 @@ export default {
         }
       }
       this.typingByGroup[group] = {}
+      this.activityByGroup[group] = {}
+      this.sendActivity('stop', group)
     },
     clearAllTyping() {
       var keys = Object.keys(this.typingByGroup)
@@ -1341,19 +1626,56 @@ export default {
       }
       return palette[hash % palette.length]
     },
-    onDocumentClick(event) {
+    pointerPathHas(path, selector) {
+      if (!path) {
+        return false
+      }
+      for (var i = 0; i < path.length; i = i + 1) {
+        var node = path[i]
+        if (node && node.nodeType === 1 && node.matches && node.matches(selector)) {
+          return true
+        }
+      }
+      return false
+    },
+    captureOutsidePointer(event) {
+      var path = event && event.composedPath ? event.composedPath() : null
       var target = event && event.target
-      if (!target || !target.closest) {
+      this.outsidePointerInfo = {
+        path: path,
+        composer: this.pointerPathHas(path, '.composer-wrap') || Boolean(target && target.closest && target.closest('.composer-wrap')),
+        viewer: this.pointerPathHas(path, '.viewer-overlay') || Boolean(target && target.closest && target.closest('.viewer-overlay')),
+        camera: this.pointerPathHas(path, '.camera-overlay') || Boolean(target && target.closest && target.closest('.camera-overlay')),
+        action: this.pointerPathHas(path, '.msg-action-menu') || Boolean(target && target.closest && target.closest('.msg-action-menu')) || this.pointerPathHas(path, '.msg-action-btn') || Boolean(target && target.closest && target.closest('.msg-action-btn')),
+        chatMore: this.pointerPathHas(path, '.chat-more') || Boolean(target && target.closest && target.closest('.chat-more')),
+        chatSearch: this.pointerPathHas(path, '.chat-search-bar') || Boolean(target && target.closest && target.closest('.chat-search-bar'))
+      }
+    },
+    onDocumentClick(event) {
+      var info = this.outsidePointerInfo
+      this.outsidePointerInfo = null
+      var target = event && event.target
+      if (!info || !info.path) {
+        if (!target || !target.closest) {
+          return
+        }
+        info = {
+          composer: Boolean(target.closest('.composer-wrap')),
+          viewer: Boolean(target.closest('.viewer-overlay')),
+          camera: Boolean(target.closest('.camera-overlay')),
+          action: Boolean(target.closest('.msg-action-menu') || target.closest('.msg-action-btn')),
+          chatMore: Boolean(target.closest('.chat-more')),
+          chatSearch: Boolean(target.closest('.chat-search-bar'))
+        }
+      }
+      if (info.composer || info.viewer || info.camera) {
         return
       }
-      if (target.closest('.composer-wrap') || target.closest('.viewer-overlay') || target.closest('.camera-overlay')) {
-        return
-      }
-      if (target.closest('.msg-action-menu') || target.closest('.msg-action-btn')) {
+      if (info.action) {
         return
       }
       this.actionMenuName = ''
-      if (target.closest('.chat-more') || target.closest('.chat-search-bar')) {
+      if (info.chatMore || info.chatSearch) {
         this.emojiOpen = false
         this.attachOpen = false
         this.pollOpen = false
@@ -1455,6 +1777,11 @@ export default {
       return true
     },
     onFileChosen(event, kind) {
+      if (this.uploadErrorDismiss) {
+        window.clearTimeout(this.uploadErrorDismiss)
+        this.uploadErrorDismiss = null
+      }
+      this.sendError = ''
       var input = event && event.target
       if (!input || !input.files || input.files.length === 0) {
         return
@@ -1464,7 +1791,15 @@ export default {
         input.value = ''
         return
       }
-      this.stageAttachment(input.files[0], group, kind)
+      if (this.stageAttachment(input.files[0], group, kind)) {
+        var self = this
+        this.$nextTick(function() {
+          var el = self.$refs.inputRef
+          if (el && el.focus) {
+            el.focus()
+          }
+        })
+      }
       input.value = ''
     },
     onAttachmentSelect(kind) {
@@ -1733,6 +2068,7 @@ export default {
         self.recordMime = mime
         self.recordSeconds = 0
         self.recording = true
+        self.sendActivity('recording')
         self.recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
         self.recorder.ondataavailable = function(event) {
           if (event.data && event.data.size > 0) {
@@ -1745,6 +2081,9 @@ export default {
         self.recorder.start()
         self.recordTimer = setInterval(function() {
           self.recordSeconds = Number(self.recordSeconds || 0) + 1
+          if (self.recordSeconds % 3 === 0) {
+            self.sendActivity('recording')
+          }
         }, 1000)
       }).catch(function() {
         self.sendError = 'Microphone permission was denied. Voice notes are unavailable.'
@@ -1755,6 +2094,7 @@ export default {
         this.recorder.onstop = null
         this.recorder.stop()
       }
+      this.sendActivity('stop')
       this.cleanupRecording()
     },
     cleanupRecording() {
@@ -2209,6 +2549,97 @@ export default {
       this.searchText = ''
       this.archivedView = false
     },
+    validDeskBackPath(path) {
+      var clean = String(path || '').split('?')[0].split('#')[0]
+      return clean === '/desk' || clean.indexOf('/desk/') === 0
+    },
+    isMessagesDeskRoute(path) {
+      var clean = String(path || '').split('?')[0].split('#')[0]
+      return clean === '/desk/messages' || clean.indexOf('/desk/messages/') === 0
+    },
+    deskRouteFromHistoryRoute(route) {
+      var parts = []
+      if (!route || !route.length) {
+        return ''
+      }
+      if (route[0] === 'messages') {
+        return ''
+      }
+      for (var i = 0; i < route.length; i = i + 1) {
+        var part = route[i]
+        if (part === null || part === undefined || typeof part === 'object') {
+          continue
+        }
+        var text = String(part)
+        if (text) {
+          parts.push(encodeURIComponent(text))
+        }
+      }
+      if (!parts.length) {
+        return ''
+      }
+      return '/desk/' + parts.join('/')
+    },
+    previousDeskRouteFromParentHistory(parentWindow) {
+      if (!parentWindow.frappe || !parentWindow.frappe.route_history) {
+        return ''
+      }
+      var history = parentWindow.frappe.route_history
+      for (var i = history.length - 1; i >= 0; i = i - 1) {
+        var route = history[i]
+        var path = this.deskRouteFromHistoryRoute(route)
+        if (path && this.validDeskBackPath(path) && !this.isMessagesDeskRoute(path)) {
+          return path
+        }
+      }
+      return ''
+    },
+    navigateDeskPath(parentWindow, path) {
+      if (parentWindow.frappe && parentWindow.frappe.set_route) {
+        parentWindow.frappe.set_route(path)
+        return
+      }
+      if (parentWindow.location) {
+        parentWindow.location.href = path
+      }
+    },
+    backToDeskPage() {
+      var parentWindow = window.parent
+      if (!parentWindow || parentWindow === window) {
+        return
+      }
+      var origin = window.location.origin || window.origin
+      if (parentWindow.origin !== origin) {
+        return
+      }
+      var path = this.previousDeskRouteFromParentHistory(parentWindow)
+      if (path && this.validDeskBackPath(path) && !this.isMessagesDeskRoute(path)) {
+        this.navigateDeskPath(parentWindow, path)
+        return
+      }
+      var referrer = document.referrer || ''
+      var parentReferrer = ''
+      if (parentWindow.document && parentWindow.document.referrer) {
+        parentReferrer = parentWindow.document.referrer
+      }
+      var referrers = [referrer, parentReferrer]
+      for (var i = 0; i < referrers.length; i = i + 1) {
+        var candidate = referrers[i]
+        if (candidate) {
+          var url = new URL(candidate, origin)
+          var refPath = url.pathname + url.search + url.hash
+          if (url.origin === origin && this.validDeskBackPath(refPath) && !this.isMessagesDeskRoute(refPath)) {
+            this.navigateDeskPath(parentWindow, refPath)
+            return
+          }
+        }
+      }
+      if (parentWindow.history && parentWindow.history.length > 1 && parentWindow.history.back) {
+        parentWindow.history.back()
+        return
+      }
+      this.navigateDeskPath(parentWindow, '/desk')
+    },
     applyArchiveState(name, value) {
       for (var i = 0; i < this.groups.length; i = i + 1) {
         if (this.groups[i].name === name) {
@@ -2297,29 +2728,54 @@ export default {
       this.chatSearchOpen = false
       this.chatSearchText = ''
       this.chatSearchMatches = []
+      this.chatSearchServerResults = []
       this.chatSearchIndex = 0
+      this.chatSearchActiveName = ''
     },
     onChatSearchInput(value) {
+      if (this.chatSearchDebounceTimer) {
+        window.clearTimeout(this.chatSearchDebounceTimer)
+        this.chatSearchDebounceTimer = null
+      }
       this.chatSearchText = String(value || '')
-      this.refreshChatSearch(false)
+      var self = this
+      this.chatSearchDebounceTimer = window.setTimeout(function() {
+        self.chatSearchDebounceTimer = null
+        self.refreshChatSearch(false)
+      }, 150)
     },
     refreshChatSearch(scroll) {
-      var matches = []
-      var term = String(this.chatSearchText || '').trim().toLowerCase()
-      if (term) {
-        for (var i = 0; i < this.messages.length; i = i + 1) {
-          var m = this.messages[i]
-          var text = String(m.message_text || '').toLowerCase()
-          if (text.indexOf(term) >= 0) {
-            matches.push(m.name)
-          }
+      var term = String(this.chatSearchText || '').trim()
+      if (!term) {
+        this.chatSearchMatches = []
+        this.chatSearchServerResults = []
+        this.chatSearchIndex = 0
+        return
+      }
+      var self = this
+      apiGet('/api/method/backend_custom_app.api.messages.search_messages?group=' + encodeURIComponent(this.activeGroup.name) + '&query=' + encodeURIComponent(term) + '&limit=20&offset=0').then(function(res) {
+        var rows = res && res.message ? res.message : []
+        var matches = []
+        var serverResults = []
+        var i = 0
+        while (i < rows.length) {
+          var r = rows[i]
+          matches.push(r.name)
+          serverResults.push(r)
+          i = i + 1
         }
-      }
-      this.chatSearchMatches = matches
-      this.chatSearchIndex = 0
-      if (scroll && matches.length > 0) {
-        this.scrollToChatMatch()
-      }
+        self.chatSearchMatches = matches
+        self.chatSearchServerResults = serverResults
+        self.chatSearchIndex = 0
+        if (scroll && matches.length > 0) {
+          self.scrollToChatMatch()
+        }
+      }).catch(function(e) {
+        console.error('Search error:', e)
+        self.chatSearchMatches = []
+        self.chatSearchServerResults = []
+        self.chatSearchIndex = 0
+      })
     },
     moveChatSearch(delta) {
       var count = this.chatSearchMatches.length
@@ -2338,6 +2794,7 @@ export default {
     },
     scrollToChatMatch() {
       var name = this.chatSearchMatches[this.chatSearchIndex]
+      this.chatSearchActiveName = name || ''
       if (!name) {
         return
       }
@@ -2361,6 +2818,34 @@ export default {
         }
       }
       return found ? 'msg-match' : ''
+    },
+    highlightText(text, term, name) {
+      if (!this.chatSearchOpen || !term || !name) {
+        return [{ kind: 'text', value: String(text || '') }]
+      }
+      var isActive = (name === this.chatSearchActiveName)
+      var s = String(text || '')
+      var t = String(term || '')
+      var lower = s.toLowerCase()
+      var lt = t.toLowerCase()
+      var idx = lower.indexOf(lt)
+      if (idx < 0) {
+        return [{ kind: 'text', value: s }]
+      }
+      var result = []
+      var last = 0
+      while (idx >= 0) {
+        if (idx > last) {
+          result.push({ kind: 'text', value: s.substring(last, idx) })
+        }
+        result.push({ kind: 'hit', value: s.substring(idx, idx + t.length), active: isActive })
+        last = idx + t.length
+        idx = lower.indexOf(lt, last)
+      }
+      if (last < s.length) {
+        result.push({ kind: 'text', value: s.substring(last) })
+      }
+      return result
     },
     consecutiveMessage(idx) {
       if (idx <= 0) {
@@ -2740,6 +3225,26 @@ export default {
       }
       this.onAttachmentSelect(kind)
     },
+    composerInput() {
+      this.resizeInput()
+      if (!this.activeGroup || !this.activeCanSend) {
+        return
+      }
+      var text = String(this.inputText || '').trim()
+      if (text.length > 0) {
+        this.sendActivity('typing')
+        if (this.activityInputTimer) {
+          clearTimeout(this.activityInputTimer)
+        }
+        var self = this
+        this.activityInputTimer = setTimeout(function() {
+          self.sendActivity('stop')
+          self.activityInputTimer = null
+        }, 4000)
+      } else {
+        this.sendActivity('stop')
+      }
+    },
     resizeInput() {
       var el = this.$refs.inputRef
       if (!el) {
@@ -2800,7 +3305,15 @@ export default {
       })
     },
     onInputKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Escape') {
+        this.removePendingAttachment()
+        return
+      }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        var hasFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches
+        if (!hasFinePointer) {
+          return
+        }
         e.preventDefault()
         this.sendMessage()
       }
@@ -2812,6 +3325,9 @@ export default {
       var group = groupName || (this.activeGroup ? this.activeGroup.name : '')
       if (!group) {
         this.sendError = 'You are not a member of any group yet.'
+        return Promise.resolve()
+      }
+      if (!this.activeCanSend) {
         return Promise.resolve()
       }
       if (this.sending || this.uploadingByGroup[group]) {
@@ -3062,6 +3578,9 @@ export default {
       }
       var uploadState = { progress: 0 }
       draft.upload = uploadState
+      var kind = String(attachment.kind || '')
+      var isPhoto = kind === 'photos' || kind === 'camera' || kind === 'photo' || kind === 'image'
+      this.sendActivity(isPhoto ? 'sending_photo' : 'sending_file', group)
       this.clearTyping(group)
       this.uploadingByGroup[group] = true
       this.sendError = ''
@@ -3070,7 +3589,7 @@ export default {
       formData.append('caption', String(caption || ''))
       formData.append('voice_note', attachment.kind === 'voice' ? '1' : '0')
       formData.append('file', attachment.file, attachment.name || 'attachment')
-      return apiUpload('/api/method/backend_custom_app.api.messages.upload_group_attachment', formData, function(progress) {
+      return apiUpload('/api/method/backend_custom_app.api.messages.upload_chat_attachment', formData, function(progress) {
         uploadState.progress = Number(progress || 0)
       }).then(function() {
         if (draft.attachment === attachment) {
@@ -3092,7 +3611,23 @@ export default {
           self.clearDraftAttachment(draft)
         }
         if (self.activeGroup && self.activeGroup.name === group) {
-          self.sendError = e && e.message ? e.message : 'Unable to upload file.'
+          var rawMsg = String(e && e.message ? e.message : '')
+          var msg = rawMsg.replace(/frappe\.exceptions\.[A-Za-z]+:\s*/g, '').replace(/^[A-Za-z.]*Error:\s*/g, '').trim()
+          console.error('Upload error:', e)
+          if (msg.indexOf('can\'t be sent') >= 0 || msg.indexOf('not allowed') >= 0 || msg.indexOf('File type') >= 0 || msg.indexOf('This file type') >= 0) {
+            self.sendError = 'This file type can\'t be sent.'
+          } else if (msg.indexOf('too large') >= 0 || msg.indexOf('Maximum size') >= 0 || msg.indexOf('size exceeded') >= 0) {
+            self.sendError = msg
+          } else if (msg.indexOf('permission') >= 0 || msg.toLowerCase().indexOf('not allowed to send') >= 0 || msg.indexOf('read-only') >= 0 || msg.indexOf('can only read') >= 0 || msg.toLowerCase().indexOf('not a member') >= 0) {
+            self.sendError = 'You are not allowed to send files in this group.'
+          } else if (msg.toLowerCase().indexOf('network') >= 0 || msg.indexOf('fetch') >= 0 || msg.indexOf('Failed to fetch') >= 0 || msg.indexOf('Upload failed') >= 0 || msg.indexOf('Check your connection') >= 0) {
+            self.sendError = 'Network error. Please try again.'
+          } else {
+            self.sendError = 'Unable to upload file.'
+          }
+          self.uploadErrorDismiss = window.setTimeout(function() {
+            self.sendError = ''
+          }, 8000)
         }
       }).then(function() {
         self.uploadingByGroup[group] = false
@@ -3717,11 +4252,20 @@ export default {
     },
     onMessagesVisibilityChange() {
       if (document.visibilityState !== 'visible') {
+        if (this.activeGroup) {
+          this.sendActivity('stop')
+        }
+        this.stopActivityPolling()
+        this.activityTabHidden = true
         return
       }
+      this.activityTabHidden = false
       this.refreshGroups()
       if (this.activeGroup) {
         this.loadMeetings(this.activeGroup.name)
+      }
+      if (this.chatOpen) {
+        this.startActivityPolling()
       }
     },
     startMeeting(meetingType) {
@@ -4473,6 +5017,7 @@ export default {
         realtime.on('messages_group_access_changed', self.accessHandler)
         realtime.on('group_poll_updated', self.pollHandler)
         realtime.on('messages_group_typing', self.typingHandler)
+        realtime.on('messages_activity', self.handleActivity)
         realtime.on('messages_group_cleared', self.groupClearedHandler)
         realtime.on('messages_group_deleted', self.groupDeletedHandler)
         realtime.on('messages_group_list_changed', self.groupListChangedHandler)
@@ -4505,6 +5050,7 @@ export default {
         self.socket.on('messages_group_access_changed', self.accessHandler)
         self.socket.on('group_poll_updated', self.pollHandler)
         self.socket.on('messages_group_typing', self.typingHandler)
+        self.socket.on('messages_activity', self.handleActivity)
         self.socket.on('messages_group_cleared', self.groupClearedHandler)
         self.socket.on('messages_group_deleted', self.groupDeletedHandler)
         self.socket.on('messages_group_list_changed', self.groupListChangedHandler)
@@ -4703,8 +5249,28 @@ export default {
 .groups-head-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
   margin-bottom: 8px;
+}
+.desk-back {
+  display: none;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--qb-bubble-border, rgba(255, 255, 255, 0.55));
+  border-radius: 999px;
+  background: var(--qb-bubble-card-bg, rgba(255, 255, 255, 0.14));
+  color: var(--qb-on-brand, #ffffff);
+  cursor: pointer;
+}
+.desk-back:hover,
+.desk-back:focus-visible {
+  background: var(--qb-bubble-btn-bg, rgba(255, 255, 255, 0.28));
+  outline: 2px solid var(--qb-on-brand, #ffffff);
+  outline-offset: 1px;
 }
 .groups-title {
   flex: 1 1 auto;
@@ -4716,9 +5282,11 @@ export default {
   text-overflow: ellipsis;
 }
 .groups-add {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5448,9 +6016,32 @@ html[data-theme="dark"] .messages-list {
   color-scheme: light;
 }
 .send-error {
-  color: #b42318;
+  background: var(--qb-danger-bg, #fdecea);
+  border: 1px solid var(--qb-danger-border, #f5c2c7);
+  color: var(--qb-danger-text, #b42318);
   font-size: 11px;
+  padding: 6px 10px;
   margin-bottom: 4px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.send-error-close {
+  background: transparent;
+  border: 0;
+  color: var(--qb-danger-text, #b42318);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 .input-row {
   display: flex;
@@ -5943,10 +6534,10 @@ html[data-theme="dark"] .messages-list {
     overflow-y: auto;
   }
   .groups-head {
-    padding-right: 0;
+    padding-right: 12px;
   }
   body.messages-chat-open .groups-head {
-    padding-right: 10px;
+    padding-right: 12px;
   }
 }
 @media (max-width: 1100px) {
@@ -5988,10 +6579,10 @@ html[data-theme="dark"] .messages-list {
   }
   .groups-head {
     padding: 10px;
-    padding-right: 0;
+    padding-right: 12px;
   }
   body.messages-chat-open .groups-head {
-    padding-right: 10px;
+    padding-right: 12px;
   }
   .group-row {
     padding: 9px 10px;
@@ -6027,6 +6618,13 @@ html[data-theme="dark"] .messages-list {
     padding: 8px calc(12px + env(safe-area-inset-right)) calc(var(--messages-keyboard-inset, 0px) + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left));
   }
 }
+@media (max-width: 767px) {
+  .desk-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
 @media (max-width: 414px) {
   .msg-row .msg-bubble {
     max-width: calc(100% - 42px);
@@ -6059,6 +6657,7 @@ html[data-theme="dark"] .messages-list {
 @media (max-width: 320px) {
   .groups-head {
     padding: 8px;
+    padding-right: 12px;
   }
   .group-row {
     gap: 7px;

@@ -18,7 +18,8 @@
     </button>
     <span class="chat-header-info">
       <span class="chat-title">{{ title }}</span>
-      <span class="chat-meta" v-bind:class="typing ? 'chat-meta-typing' : ''">{{ meta }}</span>
+      <span class="chat-meta" v-bind:class="typing ? 'chat-meta-typing' : ''" aria-live="polite">{{ meta }}</span>
+      <span v-if="typing" class="chat-meta-dots" aria-hidden="true"><span></span><span></span><span></span></span>
     </span>
     <span v-if="visibleMembers.length > 0" class="member-stack" v-bind:title="memberTitle" v-on:click="$emit('open-members')">
       <span class="member-avatar" v-for="member in visibleMembers" v-bind:key="member.user || member.display_name">{{ memberInitials(member.display_name) }}</span>
@@ -446,8 +447,34 @@ html[data-theme="dark"] .member-avatar {
   text-overflow: ellipsis;
 }
 .chat-meta-typing {
-  color: #7c3aed;
+  color: var(--qb-primary-text, #453d89);
   font-weight: 700;
+}
+.chat-meta-dots {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  margin-left: 6px;
+}
+.chat-meta-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--qb-brand-violet, #7c6ee6);
+  animation: message-typing-dot 1.2s infinite ease-in-out;
+}
+.chat-meta-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.chat-meta-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-meta-dots span {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 .chat-header-actions {
   flex: 0 0 auto;

@@ -2,19 +2,19 @@
   <div class="poll-form">
     <div class="poll-head">
       <span class="poll-title">New poll</span>
-      <button type="button" class="poll-close" aria-label="Close poll form" v-on:click="$emit('cancel')">×</button>
+      <button type="button" class="poll-close" aria-label="Close poll form" v-on:click.stop="$emit('cancel')">×</button>
     </div>
     <input type="text" class="poll-question" v-model="question" maxlength="200" placeholder="Ask a question" aria-label="Poll question" />
-    <div class="poll-option-row" v-for="(option, index) in options" v-bind:key="index">
+    <div class="poll-option-row" v-for="(option, index) in options" v-bind:key="optionKeys[index]">
       <input type="text" class="poll-option" v-model="options[index]" maxlength="100" v-bind:aria-label="'Option ' + (index + 1)" placeholder="Option" />
-      <button type="button" class="poll-option-remove" v-bind:aria-label="'Remove option ' + (index + 1)" v-bind:disabled="options.length <= 2" v-on:click="removeOption(index)">×</button>
+      <button type="button" class="poll-option-remove" v-bind:aria-label="'Remove option ' + (index + 1)" v-bind:disabled="options.length <= 2" v-on:click.stop="removeOption(index)">×</button>
     </div>
     <div v-if="errorText" class="poll-error">{{ errorText }}</div>
     <div class="poll-actions">
-      <button type="button" class="poll-add" v-bind:disabled="options.length >= 6" v-on:click="addOption">+ Add option</button>
+      <button type="button" class="poll-add" v-bind:disabled="options.length >= 12" v-on:click.stop="addOption">+ Add option</button>
       <span class="poll-action-right">
-        <button type="button" class="poll-cancel" v-on:click="$emit('cancel')">Cancel</button>
-        <button type="button" class="poll-create" v-on:click="createPoll">Create poll</button>
+        <button type="button" class="poll-cancel" v-on:click.stop="$emit('cancel')">Cancel</button>
+        <button type="button" class="poll-create" v-on:click.stop="createPoll">Create poll</button>
       </span>
     </div>
   </div>
@@ -27,23 +27,45 @@ export default {
     return {
       question: '',
       options: ['', ''],
+      optionKeys: [1, 2],
+      nextOptionKey: 3,
       errorText: ''
     }
   },
   methods: {
     addOption() {
-      if (this.options.length >= 6) {
+      if (this.options.length >= 12) {
         return
       }
       this.options.push('')
+      this.optionKeys.push(this.nextOptionKey)
+      this.nextOptionKey = this.nextOptionKey + 1
       this.errorText = ''
     },
     removeOption(index) {
       if (this.options.length <= 2) {
         return
       }
+      var focusIndex = index - 1
+      if (focusIndex < 0) {
+        focusIndex = 0
+      }
       this.options.splice(index, 1)
+      this.optionKeys.splice(index, 1)
       this.errorText = ''
+      var self = this
+      this.$nextTick(function() {
+        var inputs = self.$el.querySelectorAll('.poll-option')
+        var target = inputs[focusIndex]
+        if (target && target.focus) {
+          target.focus()
+          return
+        }
+        var question = self.$el.querySelector('.poll-question')
+        if (question && question.focus) {
+          question.focus()
+        }
+      })
     },
     createPoll() {
       var question = String(this.question || '').trim()
@@ -192,5 +214,28 @@ export default {
   border: none;
   background: linear-gradient(105deg, #453D89, #C8499A);
   color: #ffffff;
+}
+@media (max-width: 768px) {
+  .poll-form {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(90dvh, calc(560px - var(--messages-keyboard-inset, 0px)));
+    border-radius: 16px 16px 12px 12px;
+    padding: 12px;
+  }
+  .poll-actions {
+    position: sticky;
+    bottom: calc(12px + var(--messages-keyboard-inset, 0px) + env(safe-area-inset-bottom));
+    background: var(--qb-surface, #ffffff);
+    padding-top: 8px;
+    z-index: 1;
+  }
+  .poll-question,
+  .poll-option {
+    font-size: 16px;
+    height: 44px;
+    padding: 10px 12px;
+  }
 }
 </style>

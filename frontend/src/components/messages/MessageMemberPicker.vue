@@ -36,7 +36,7 @@
         <span v-if="creator" class="picker-chip picker-chip-fixed">{{ creatorLabel }}</span>
         <span class="picker-chip" v-for="item in selected" v-bind:key="'chip-' + item.user">
           {{ item.full_name || item.user }}
-          <button type="button" class="picker-chip-remove" v-bind:aria-label="'Remove ' + (item.full_name || item.user)" v-on:click="removeSelected(item.user)">×</button>
+          <button type="button" class="picker-chip-remove" v-bind:aria-label="'Remove ' + (item.full_name || item.user)" v-on:click.stop="removeSelected(item.user)">×</button>
         </span>
       </div>
       <div v-if="loading" class="picker-state">Loading people...</div>

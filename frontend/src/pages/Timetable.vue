@@ -103,7 +103,7 @@
 
           </button>
 
-
+          <PortalMenuButton />
 
         </section>
 
@@ -663,6 +663,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 
 import { getContext, isInstructorUser, isStudentUser } from '@/lib/context'
+import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
 
 
@@ -1446,6 +1447,10 @@ onMounted(() => {
 
 
 
+  flex-wrap: wrap;
+
+
+
   gap: 18px;
 
 
@@ -1453,6 +1458,18 @@ onMounted(() => {
   margin-bottom: 24px;
 
 
+
+  min-width: 0;
+
+
+
+}
+
+.page-header > .header-copy {
+
+  flex: 1 1 auto;
+
+  min-width: 0;
 
 }
 
@@ -1529,6 +1546,26 @@ onMounted(() => {
   gap: 14px;
 
 
+
+  min-width: 0;
+
+
+
+}
+
+.title-wrap > div {
+
+  min-width: 0;
+
+}
+
+.title-wrap h1 {
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
 
 }
 

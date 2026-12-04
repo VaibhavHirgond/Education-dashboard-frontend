@@ -27,6 +27,7 @@
             {{ loading ? 'Refreshing...' : 'Refresh' }}
           </button>
         </div>
+        <PortalMenuButton />
       </section>
 
       <!-- ERROR -->
@@ -244,11 +245,13 @@
 </template>
 
 <script>
+import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
 export default {
   name: 'Grades',
 
   components: {
+    PortalMenuButton,
   },
 
   data() {
@@ -521,8 +524,28 @@ export default {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 20px;
   margin-bottom: 26px;
+  min-width: 0;
+}
+
+.page-header > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-header h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
 }
 
 .breadcrumb {

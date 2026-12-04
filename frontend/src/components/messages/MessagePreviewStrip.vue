@@ -8,7 +8,7 @@
       <span class="preview-name">{{ attachment.name }}</span>
       <span class="preview-size">{{ sizeLabel }}<span v-if="attachment.progress > 0"> · {{ attachment.progress }}%</span></span>
     </span>
-    <button type="button" class="preview-remove" aria-label="Remove attachment" v-on:click="$emit('remove')">×</button>
+    <button type="button" class="preview-remove" aria-label="Remove attachment" v-on:click.stop="$emit('remove')">×</button>
   </div>
 </template>
 

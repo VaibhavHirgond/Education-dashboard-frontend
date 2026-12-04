@@ -1,5 +1,5 @@
 <template>
-  <div class="emoji-panel">
+  <div class="emoji-panel" role="dialog" aria-modal="true" aria-label="Emoji">
     <div class="panel-head">
       <span class="panel-title">Emoji &amp; stickers</span>
       <button type="button" class="panel-close" aria-label="Close emoji panel" v-on:click="$emit('close')">×</button>
@@ -11,7 +11,7 @@
         v-for="tab in tabs"
         v-bind:key="tab"
         v-bind:class="activeTab === tab ? 'emoji-tab-active' : ''"
-        v-on:click="setTab(tab)"
+        v-on:click.stop="setTab(tab)"
       >{{ tab }}</button>
     </div>
     <div class="emoji-grid" v-if="activeTab !== 'Stickers'">
@@ -21,7 +21,7 @@
         v-for="item in items"
         v-bind:key="item"
         v-bind:aria-label="'Insert ' + item"
-        v-on:click="selectItem(item)"
+        v-on:click.stop="selectItem(item)"
       >{{ item }}</button>
     </div>
     <div class="sticker-grid" v-else>
@@ -31,7 +31,7 @@
         v-for="item in stickers"
         v-bind:key="item"
         v-bind:aria-label="'Send sticker ' + item"
-        v-on:click="selectSticker(item)"
+        v-on:click.stop="selectSticker(item)"
       >{{ item }}</button>
     </div>
   </div>
@@ -177,6 +177,31 @@ export default {
   }
   .emoji-item {
     font-size: 18px;
+  }
+}
+@media (max-width: 768px) {
+  .emoji-panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(40dvh, 320px);
+    border-radius: 16px 16px 12px 12px;
+  }
+  .emoji-item,
+  .sticker-item {
+    font-size: 22px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .emoji-panel {
+    transition: transform 200ms ease, opacity 200ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emoji-panel {
+    transition: none;
   }
 }
 </style>

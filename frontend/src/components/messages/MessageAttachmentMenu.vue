@@ -1,24 +1,24 @@
 <template>
   <div class="attachment-menu">
-    <button type="button" class="attachment-item" v-on:click="$emit('select', 'document')">
+    <button type="button" class="attachment-item" v-on:click.stop="$emit('select', 'document')">
       <span class="attachment-icon icon-document">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 2h8l5 5v15H6z" fill="currentColor" opacity="0.18"/><path d="M14 2v6h5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
       </span>
       <span>Document</span>
     </button>
-    <button type="button" class="attachment-item" v-on:click="$emit('select', 'photos')">
+    <button type="button" class="attachment-item" v-on:click.stop="$emit('select', 'photos')">
       <span class="attachment-icon icon-photo">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor" opacity="0.18"/><path d="M4 17l5-5 3 3 3-4 5 6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/></svg>
       </span>
       <span>Photos &amp; videos</span>
     </button>
-    <button type="button" class="attachment-item" v-on:click="$emit('select', 'camera')">
+    <button type="button" class="attachment-item" v-on:click.stop="$emit('select', 'camera')">
       <span class="attachment-icon icon-camera">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4z" fill="currentColor" opacity="0.18"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
       </span>
       <span>Camera</span>
     </button>
-    <button type="button" class="attachment-item" v-on:click="$emit('select', 'audio')">
+    <button type="button" class="attachment-item" v-on:click.stop="$emit('select', 'audio')">
       <span class="attachment-icon icon-audio">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="18" r="2.5" fill="currentColor"/><circle cx="17" cy="16" r="2.5" fill="currentColor"/></svg>
       </span>

@@ -3,7 +3,7 @@
     class="portal-shell"
     v-bind:class="{ 'portal-shell-embedded': isEmbedded, 'portal-shell-embedded-page': isEmbeddedDashboard }"
   >
-    <Sidebar v-if="!isEmbedded" />
+    <Sidebar v-if="!isEmbedded" ref="portalSidebar" />
 
     <main
       class="portal-content"
@@ -35,6 +35,20 @@ export default {
   name: 'PortalShell',
   components: {
     Sidebar,
+  },
+  provide() {
+    var self = this
+    return {
+      togglePortalMenu: function() {
+        var sidebar = self.$refs.portalSidebar
+        if (sidebar && sidebar.toggleMobileMenu) {
+          sidebar.toggleMobileMenu()
+        }
+      },
+      isEmbeddedDashboard: function() {
+        return self.isEmbeddedDashboard
+      },
+    }
   },
   data() {
     return {

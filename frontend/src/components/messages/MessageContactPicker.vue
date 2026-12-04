@@ -11,7 +11,7 @@
         class="contact-row"
         v-for="member in members"
         v-bind:key="member.user || member.name"
-        v-on:click="$emit('select', member)"
+        v-on:click.stop="$emit('select', member)"
       >
         <span class="contact-avatar">{{ initials(member.display_name || member.user) }}</span>
         <span class="contact-info">
@@ -150,5 +150,25 @@ export default {
   color: var(--qb-brand-violet, #7c6ee6);
   font-size: 10px;
   font-weight: 700;
+}
+@media (max-width: 768px) {
+  .contact-picker {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(45dvh, 340px);
+    border-radius: 16px 16px 12px 12px;
+    padding: 12px;
+  }
+  .contact-row {
+    min-height: 56px;
+    padding: 8px 4px;
+  }
+  .contact-name {
+    font-size: 15px;
+  }
+  .contact-role {
+    font-size: 13px;
+  }
 }
 </style>

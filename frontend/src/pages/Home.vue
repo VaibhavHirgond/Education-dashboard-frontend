@@ -377,6 +377,15 @@
 
             </div>
 
+            <div v-if="adminStats.trends.students.length" class="stat-spark">
+              <Sparkline
+                :values="adminStats.trends.students"
+                :aria-label="'Students present per month trend'"
+                :width="120"
+                :height="32"
+              />
+            </div>
+
             <div class="stat-footer">
               <span class="green-dot"></span>
 
@@ -459,6 +468,16 @@
 
             </div>
 
+            <div v-if="adminStats.trends.teachers.length" class="stat-spark">
+              <Sparkline
+                :values="adminStats.trends.teachers"
+                :aria-label="'Teachers present per month trend'"
+                :width="120"
+                :height="32"
+                color="var(--qb-sparkline-color-alt, var(--qb-brand-mid, #7b4fa5))"
+              />
+            </div>
+
             <div
               class="stat-footer"
               :title="adminStats.teachers.note"
@@ -533,6 +552,16 @@
 
             </div>
 
+            <div v-if="adminStats.trends.fees.length" class="stat-spark">
+              <Sparkline
+                :values="adminStats.trends.fees"
+                :aria-label="'Fees collected per month trend'"
+                :width="120"
+                :height="32"
+                color="var(--qb-sparkline-color-alt, var(--qb-brand-mid, #7b4fa5))"
+              />
+            </div>
+
             <div class="stat-footer">
               <span
                 :class="
@@ -582,6 +611,16 @@
               <strong v-else class="na-value">
                 No records
               </strong>
+            </div>
+
+            <div v-if="adminStats.trends.attendance.length" class="stat-spark">
+              <Sparkline
+                :values="adminStats.trends.attendance"
+                :aria-label="'Attendance percentage per month trend'"
+                :width="120"
+                :height="32"
+                color="var(--qb-sparkline-color-alt, var(--qb-brand-mid, #7b4fa5))"
+              />
             </div>
 
             <div class="stat-footer">
@@ -979,6 +1018,7 @@
 
 <script>
 import StudentDashboard from '@/pages/StudentDashboard.vue'
+import Sparkline from '@/components/Sparkline.vue'
 import { apiGet } from '@/lib/api'
 import { getContext, isInstructorUser, isStaffUser, isStudentUser } from '@/lib/context'
 import { dashboardListUrl } from '@/lib/desk'
@@ -1007,6 +1047,7 @@ export default {
 
   components: {
     StudentDashboard,
+    Sparkline,
   },
 
   data() {
@@ -1066,6 +1107,13 @@ export default {
 
         charts: {
           fees_collected: [],
+          attendance: [],
+        },
+
+        trends: {
+          students: [],
+          teachers: [],
+          fees: [],
           attendance: [],
         },
       },
@@ -1963,6 +2011,13 @@ reportDashboardHeight() {
           )
             ? data.charts.attendance
             : [],
+        },
+
+        trends: {
+          students: Array.isArray(data.trends?.students) ? data.trends.students : [],
+          teachers: Array.isArray(data.trends?.teachers) ? data.trends.teachers : [],
+          fees: Array.isArray(data.trends?.fees) ? data.trends.fees : [],
+          attendance: Array.isArray(data.trends?.attendance) ? data.trends.attendance : [],
         },
       }
     },
@@ -6056,6 +6111,14 @@ padding: 24px 32px;
     padding: 10px;
   }
 
+}
+
+.stat-spark {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  overflow: hidden;
 }
 
 /* =========================================================

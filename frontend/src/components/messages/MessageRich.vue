@@ -1,8 +1,13 @@
 <template>
   <div class="message-rich">
     <div v-if="message.message_type === 'sticker'" class="sticker-wrap">
-      <span class="sticker-emoji">{{ message.message_text }}</span>
-      <ChatLinkCard v-if="firstLink(message.message_text)" v-bind:url="firstLink(message.message_text)" />
+      <span class="sticker-emoji">
+        <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <span v-else v-text="seg.value"></span>
+        </span>
+      </span>
+      <ChatLinkCard v-if="firstLink(message.message_text) && !this.searchTerm" v-bind:url="firstLink(message.message_text)" />
     </div>
 
     <div v-else-if="message.message_type === 'image' && message.attachment" class="media-wrap">
@@ -13,11 +18,11 @@
         <span v-if="time" class="media-time">{{ time }}</span>
       </div>
       <div class="rich-caption" v-if="message.message_text">
-        <template v-for="(part, index) in linkParts(message.message_text)" v-bind:key="index">
-          <a v-if="part.kind === 'link'" v-bind:href="part.href" target="_blank" rel="noopener noreferrer">{{ part.value }}</a>
-          <span v-else>{{ part.value }}</span>
-        </template>
-        <ChatLinkCard v-if="firstLink(message.message_text)" v-bind:url="firstLink(message.message_text)" />
+        <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <span v-else v-text="seg.value"></span>
+        </span>
+        <ChatLinkCard v-if="firstLink(message.message_text) && !this.searchTerm" v-bind:url="firstLink(message.message_text)" />
       </div>
     </div>
 
@@ -29,8 +34,18 @@
         </button>
         <span v-if="time" class="media-time">{{ time }}</span>
       </div>
-      <div class="file-name-line">{{ message.attachment.file_name }}</div>
-      <div class="rich-caption" v-if="message.message_text">{{ message.message_text }}</div>
+      <div class="file-name-line">
+        <span v-for="(seg, i) in highlightSegments(message.attachment.file_name)" v-bind:key="i">
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <span v-else v-text="seg.value"></span>
+        </span>
+      </div>
+      <div class="rich-caption" v-if="message.message_text">
+        <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <span v-else v-text="seg.value"></span>
+        </span>
+      </div>
     </div>
 
     <div v-else-if="message.message_type === 'audio' && message.attachment" class="media-wrap">
@@ -38,37 +53,57 @@
         <div class="audio-label">{{ message.is_voice_note ? 'Voice message' : 'Audio' }}</div>
         <audio class="message-audio" controls preload="none" v-bind:src="message.attachment.preview_url"></audio>
       </div>
-      <div class="rich-caption" v-if="message.message_text">{{ message.message_text }}</div>
+      <div class="rich-caption" v-if="message.message_text">
+        <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <span v-else v-text="seg.value"></span>
+        </span>
+      </div>
     </div>
 
     <div v-else-if="message.message_type === 'file' && message.attachment" class="file-wrap">
       <div class="file-card">
         <span class="file-icon">📄</span>
         <span class="file-info">
-          <span class="file-card-name">{{ message.attachment.file_name }}</span>
+          <span class="file-card-name">
+          <span v-for="(seg, i) in highlightSegments(message.attachment.file_name)" v-bind:key="i">
+            <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+            <span v-else v-text="seg.value"></span>
+          </span>
+        </span>
           <span class="file-card-size">{{ sizeLabel(message.attachment.file_size) }}</span>
         </span>
         <a class="file-download" v-bind:href="message.attachment.download_url" aria-label="Download file" download="download">Download</a>
       </div>
       <div class="rich-caption" v-if="message.message_text">
-        <template v-for="(part, index) in linkParts(message.message_text)" v-bind:key="index">
-          <a v-if="part.kind === 'link'" v-bind:href="part.href" target="_blank" rel="noopener noreferrer">{{ part.value }}</a>
-          <span v-else>{{ part.value }}</span>
-        </template>
-        <ChatLinkCard v-if="firstLink(message.message_text)" v-bind:url="firstLink(message.message_text)" />
+        <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <span v-else v-text="seg.value"></span>
+        </span>
+        <ChatLinkCard v-if="firstLink(message.message_text) && !this.searchTerm" v-bind:url="firstLink(message.message_text)" />
       </div>
     </div>
 
     <div v-else-if="message.message_type === 'contact' && message.contact" class="contact-card">
       <span class="contact-mark">👤</span>
       <span class="contact-copy">
-        <span class="contact-card-name">{{ message.contact.display_name }}</span>
+        <span class="contact-card-name">
+          <span v-for="(seg, i) in highlightSegments(message.contact.display_name)" v-bind:key="i">
+            <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+            <span v-else v-text="seg.value"></span>
+          </span>
+        </span>
         <span class="contact-card-role">{{ roleText(message.contact.role_label) }}</span>
       </span>
     </div>
 
     <div v-else-if="message.message_type === 'poll' && message.poll" class="poll-card">
-      <div class="poll-question">{{ message.poll.question }}</div>
+      <div class="poll-question">
+        <span v-for="(seg, i) in highlightSegments(message.poll.question)" v-bind:key="i">
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <span v-else v-text="seg.value"></span>
+        </span>
+      </div>
       <div v-if="message.poll.is_closed" class="poll-hint poll-hint-closed">Poll closed</div>
       <div v-else class="poll-hint">Select one</div>
       <div class="poll-options">
@@ -87,7 +122,12 @@
           </span>
           <span class="poll-row-body">
             <span class="poll-row-top">
-              <span class="poll-option-text">{{ option.text }}</span>
+              <span class="poll-option-text">
+              <span v-for="(seg, i) in highlightSegments(option.text)" v-bind:key="i">
+                <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+                <span v-else v-text="seg.value"></span>
+              </span>
+            </span>
               <span class="poll-count">{{ option.count }}</span>
             </span>
             <span class="poll-bar">
@@ -129,7 +169,7 @@
         <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       </span>
       <span class="meeting-copy">
-        <span class="meeting-top"><span class="meeting-title">Meeting unavailable</span></span>
+        <span class="meeting-top"><span class="meeting-title"><span v-for="(seg, i) in highlightSegments('Meeting unavailable')" v-bind:key="i"><mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark><span v-else v-text="seg.value"></span></span></span></span>
         <span class="meeting-sub">This meeting link is no longer available.</span>
       </span>
     </div>
@@ -141,7 +181,7 @@
       </span>
       <span class="meeting-copy">
         <span class="meeting-top">
-          <span class="meeting-title">{{ meetingTitle() }}</span>
+          <span class="meeting-title"><span v-for="(seg, i) in highlightSegments(meetingTitle())" v-bind:key="i"><mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark><span v-else v-text="seg.value"></span></span></span>
           <span v-bind:class="meetingStatusClass()" class="meeting-status">{{ meetingStatusLabel() }}</span>
         </span>
         <span class="meeting-sub">{{ meetingTypeLabel() }}<span v-if="meetingWhen()"> · {{ meetingWhen() }}</span></span>
@@ -151,11 +191,11 @@
     </div>
 
     <div v-else class="rich-text">
-      <template v-for="(part, index) in linkParts(message.message_text)" v-bind:key="index">
-        <a v-if="part.kind === 'link'" v-bind:href="part.href" target="_blank" rel="noopener noreferrer">{{ part.value }}</a>
-        <span v-else>{{ part.value }}</span>
-      </template>
-      <ChatLinkCard v-if="firstLink(message.message_text)" v-bind:url="firstLink(message.message_text)" />
+      <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
+        <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+        <span v-else v-text="seg.value"></span>
+      </span>
+      <ChatLinkCard v-if="firstLink(message.message_text) && !this.searchTerm" v-bind:url="firstLink(message.message_text)" />
     </div>
   </div>
 </template>
@@ -174,6 +214,14 @@ export default {
       required: true
     },
     time: {
+      type: String,
+      default: ''
+    },
+    searchTerm: {
+      type: String,
+      default: ''
+    },
+    searchActiveName: {
       type: String,
       default: ''
     }
@@ -221,6 +269,37 @@ export default {
         i = i + 1
       }
       return ''
+    },
+    isActiveMatch() {
+      return String(this.message.name || '') === String(this.searchActiveName || '')
+    },
+    highlightSegments(text) {
+      var s = String(text || '')
+      var t = String(this.searchTerm || '')
+      if (!t || !this.searchTerm) {
+        return [{ kind: 'text', value: s }]
+      }
+      var lower = s.toLowerCase()
+      var lt = t.toLowerCase()
+      var idx = lower.indexOf(lt)
+      if (idx < 0) {
+        return [{ kind: 'text', value: s }]
+      }
+      var result = []
+      var last = 0
+      var active = this.isActiveMatch()
+      while (idx >= 0) {
+        if (idx > last) {
+          result.push({ kind: 'text', value: s.substring(last, idx) })
+        }
+        result.push({ kind: 'hit', value: s.substring(idx, idx + t.length), active: active })
+        last = idx + t.length
+        idx = lower.indexOf(lt, last)
+      }
+      if (last < s.length) {
+        result.push({ kind: 'text', value: s.substring(last) })
+      }
+      return result
     },
     playVideo() {
       var video = this.$refs.videoEl
@@ -364,6 +443,17 @@ export default {
 <style scoped>
 .message-rich {
   min-width: 0;
+}
+.msg-hit {
+  background: var(--messages-hit-bg, #ffe066);
+  color: var(--messages-hit-text, #000000);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.msg-hit.msg-hit-active {
+  background: var(--messages-hit-active-bg, #ffd54f);
+  color: var(--messages-hit-text, #000000);
+  box-shadow: 0 0 0 1px var(--messages-hit-text, #000000);
 }
 .rich-text,
 .rich-caption {

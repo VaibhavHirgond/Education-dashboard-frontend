@@ -27,6 +27,7 @@
             {{ loading ? 'Refreshing...' : 'Refresh' }}
           </button>
         </div>
+        <PortalMenuButton />
       </header>
 
       <div v-if="error" class="error-box" role="alert">
@@ -99,6 +100,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { apiGet, apiPost } from '@/lib/api'
+import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
 const records = ref([])
 const unreadCount = ref(0)
@@ -198,8 +200,21 @@ onMounted(loadNotifications)
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  flex-wrap: wrap;
   gap: 24px;
   margin-bottom: 28px;
+  min-width: 0;
+}
+
+.page-header > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .breadcrumb {
@@ -233,6 +248,11 @@ h1 {
   display: flex;
   align-items: center;
   gap: 9px;
+}
+
+.header-actions {
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .refresh-button,

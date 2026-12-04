@@ -159,6 +159,8 @@
 
             </div>
 
+            <PortalMenuButton />
+
           </div>
 
           </div>
@@ -416,6 +418,15 @@
               <strong>
                 {{ studentAttendance.attendance_percentage || 0 }}%
               </strong>
+            </div>
+
+            <div v-if="studentTrends.attendance && studentTrends.attendance.length" class="stat-spark">
+              <Sparkline
+                :values="studentTrends.attendance"
+                :aria-label="'Cumulative attendance percentage trend'"
+                :width="120"
+                :height="32"
+              />
             </div>
 
             <div class="stat-footer">
@@ -863,11 +874,15 @@
 <script>
 import { getContext, isInstructorUser, isStaffUser, isStudentUser } from '@/lib/context'
 import { apiGet, apiPost } from '@/lib/api'
+import Sparkline from '@/components/Sparkline.vue'
+import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
 export default {
   name: 'StudentDashboard',
 
   components: {
+    Sparkline,
+    PortalMenuButton,
   },
 
   data() {
@@ -1077,6 +1092,10 @@ export default {
 
     studentAttendance() {
       return this.studentDashboard?.attendance || {}
+    },
+
+    studentTrends() {
+      return this.studentDashboard?.trends || {}
     },
 
     studentFees() {
@@ -5074,20 +5093,24 @@ padding: 24px 32px;
 .student-hero-main {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 18px;
   min-width: 0;
 }
 
 .student-hero-text {
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 160px;
 }
 
 .student-header-actions {
   display: flex;
   align-items: center;
-  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: 0 1 auto;
   gap: 10px;
+  min-width: 0;
   margin-left: auto;
 }
 
@@ -5098,6 +5121,9 @@ padding: 24px 32px;
 
   font-size: 20px;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* =========================================================
@@ -5978,5 +6004,13 @@ padding: 24px 32px;
     white-space: normal;
     overflow-wrap: anywhere;
   }
+}
+
+.stat-spark {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  overflow: hidden;
 }
 </style>
